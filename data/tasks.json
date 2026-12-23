@@ -291,11 +291,11 @@
     {
       "id": "g01",
       "cat": "spiel",
-      "unit": 0,
+      "unit": 1,
       "modes": [
         "party"
       ],
-      "text": "Wasserfall: {Würfler} fängt an zu trinken, dann steigt reihum einer nach dem anderen mit ein. Sobald {Spieler} mittrinkt, ist Schluss.",
+      "text": "Wasserfall: {Würfler} fängt an und trinkt, dann trinkt reihum jeder einmal, bis {Spieler} getrunken hat. Danach ist Schluss.",
       "who": "{Würfler} bis {Spieler}",
       "minPlayers": 3
     },
