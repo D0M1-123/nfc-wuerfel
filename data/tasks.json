@@ -1,0 +1,525 @@
+{
+  "_info": "Platzhalter: {Spieler} = zufälliger anderer Spieler, {Würfler} = wer gerade würfelt, {Zahl} = gewürfelte Zahl, {Kategorie}/{Frage}/{NieSaetze} = aus 'extras'. unit: 1 = E1 (1 Schluck / 1 Shot), 2 = E2 (3 Schluck / 2 Shots), 3 = E3 (nur Specials, Wert offen), 0 = Einheit steht im Text. who = groß angezeigter Name/Gruppe auf der Aufgaben-Ansicht. timer = Sekunden für den Minispiel-Timer, nur wo eine Zeitgrenze zum Spiel gehört. open: true = wer trinkt, steht erst nach der Aufgabe fest (niemand vorausgewählt, beide Mengen angezeigt). E1/E2 im Text wird als Menge angezeigt. Pro Runde höchstens maxE2PerRound Aufgaben mit E2. modes: kamikaze, party. specialsPerGame: ungefähr so viele Specials pro Spiel; Abstand = Spielzeit / (specialsPerGame + 0,5), ±15 %.",
+  "units": {
+    "1": {
+      "Schluck": "1 Schluck",
+      "Shot": "1 Shot"
+    },
+    "2": {
+      "Schluck": "3 Schluck",
+      "Shot": "2 Shots"
+    },
+    "3": {
+      "Schluck": "? Schluck",
+      "Shot": "? Shots",
+      "_offen": "Wert noch festlegen, nur für Specials"
+    }
+  },
+  "tasks": [
+    {
+      "id": "s01",
+      "cat": "standard",
+      "unit": 1,
+      "modes": [
+        "kamikaze",
+        "party"
+      ],
+      "text": "{Spieler} trinkt.",
+      "who": "{Spieler}"
+    },
+    {
+      "id": "s02",
+      "cat": "standard",
+      "unit": 1,
+      "modes": [
+        "kamikaze",
+        "party"
+      ],
+      "text": "Alle Frauen trinken.",
+      "who": "Alle Frauen"
+    },
+    {
+      "id": "s03",
+      "cat": "standard",
+      "unit": 1,
+      "modes": [
+        "kamikaze",
+        "party"
+      ],
+      "text": "Alle Männer trinken.",
+      "who": "Alle Männer"
+    },
+    {
+      "id": "s04",
+      "cat": "standard",
+      "unit": 2,
+      "modes": [
+        "kamikaze",
+        "party"
+      ],
+      "text": "{Würfler} verteilt.",
+      "who": "{Würfler} verteilt"
+    },
+    {
+      "id": "s05",
+      "cat": "standard",
+      "unit": 1,
+      "modes": [
+        "kamikaze",
+        "party"
+      ],
+      "text": "Dein linker Nachbar trinkt.",
+      "who": "Linker Nachbar"
+    },
+    {
+      "id": "s06",
+      "cat": "standard",
+      "unit": 1,
+      "modes": [
+        "kamikaze",
+        "party"
+      ],
+      "text": "Dein rechter Nachbar trinkt.",
+      "who": "Rechter Nachbar"
+    },
+    {
+      "id": "s07",
+      "cat": "standard",
+      "unit": 1,
+      "modes": [
+        "kamikaze",
+        "party"
+      ],
+      "text": "Alle außer {Würfler} trinken.",
+      "who": "Alle außer {Würfler}"
+    },
+    {
+      "id": "s08",
+      "cat": "standard",
+      "unit": 1,
+      "modes": [
+        "kamikaze",
+        "party"
+      ],
+      "text": "Der/die Jüngste trinkt.",
+      "who": "Der/die Jüngste"
+    },
+    {
+      "id": "s09",
+      "cat": "standard",
+      "unit": 1,
+      "modes": [
+        "kamikaze",
+        "party"
+      ],
+      "text": "Der/die Älteste trinkt.",
+      "who": "Der/die Älteste"
+    },
+    {
+      "id": "s10",
+      "cat": "standard",
+      "unit": 1,
+      "modes": [
+        "kamikaze",
+        "party"
+      ],
+      "text": "Alle mit Brille trinken.",
+      "who": "Alle mit Brille"
+    },
+    {
+      "id": "s11",
+      "cat": "standard",
+      "unit": 1,
+      "modes": [
+        "kamikaze",
+        "party"
+      ],
+      "text": "{Spieler} und {Würfler} stoßen an und trinken.",
+      "who": "{Spieler} & {Würfler}"
+    },
+    {
+      "id": "s12",
+      "cat": "standard",
+      "unit": 1,
+      "modes": [
+        "kamikaze",
+        "party"
+      ],
+      "text": "Wer heute am weitesten angereist ist, trinkt.",
+      "who": "Weiteste Anreise"
+    },
+    {
+      "id": "s13",
+      "cat": "standard",
+      "unit": 1,
+      "modes": [
+        "kamikaze",
+        "party"
+      ],
+      "text": "Wer Single ist, trinkt.",
+      "who": "Alle Singles"
+    },
+    {
+      "id": "s14",
+      "cat": "standard",
+      "unit": 0,
+      "modes": [
+        "kamikaze",
+        "party"
+      ],
+      "text": "Wasserträger: {Spieler} trinkt jedes Mal mit, wenn {Würfler} trinkt, bis {Würfler} wieder dran ist.",
+      "who": "{Spieler}",
+      "open": true
+    },
+    {
+      "id": "s15",
+      "cat": "standard",
+      "unit": 0,
+      "modes": [
+        "kamikaze",
+        "party"
+      ],
+      "text": "Glück gehabt: Niemand trinkt.",
+      "who": "Niemand"
+    },
+    {
+      "id": "m01",
+      "cat": "mittel",
+      "unit": 0,
+      "modes": [
+        "kamikaze",
+        "party"
+      ],
+      "text": "Würfle nochmal: gerade = du trinkst E2, ungerade = alle anderen E1.",
+      "who": "{Würfler}",
+      "open": true
+    },
+    {
+      "id": "m02",
+      "cat": "mittel",
+      "unit": 0,
+      "modes": [
+        "kamikaze",
+        "party"
+      ],
+      "text": "Würfle nochmal: 1–3 = {Spieler} trinkt E2, 4–6 = du verteilst E2.",
+      "who": "{Würfler}",
+      "open": true
+    },
+    {
+      "id": "m03",
+      "cat": "mittel",
+      "unit": 2,
+      "modes": [
+        "kamikaze",
+        "party"
+      ],
+      "text": "{Spieler} würfelt gegen dich: Die kleinere Zahl trinkt.",
+      "who": "{Würfler} vs. {Spieler}"
+    },
+    {
+      "id": "m04",
+      "cat": "mittel",
+      "unit": 2,
+      "modes": [
+        "kamikaze",
+        "party"
+      ],
+      "text": "Alle würfeln reihum: Die niedrigste Zahl trinkt.",
+      "who": "Alle",
+      "open": true
+    },
+    {
+      "id": "m05",
+      "cat": "mittel",
+      "unit": 1,
+      "modes": [
+        "kamikaze",
+        "party"
+      ],
+      "text": "Würfle nochmal und zähle so viele Plätze nach links ab. Diese Person trinkt. Die Reihenfolge bleibt gleich.",
+      "who": "{Würfler}",
+      "open": true
+    },
+    {
+      "id": "m06",
+      "cat": "mittel",
+      "unit": 2,
+      "modes": [
+        "kamikaze",
+        "party"
+      ],
+      "text": "Pasch-Jagd: Du und {Spieler} würfelt. Gleiche Zahl = beide trinken, sonst niemand.",
+      "who": "{Würfler} & {Spieler}"
+    },
+    {
+      "id": "m07",
+      "cat": "mittel",
+      "unit": 0,
+      "modes": [
+        "kamikaze",
+        "party"
+      ],
+      "text": "Höher oder niedriger als {Zahl}? Sag es an und würfle nochmal. Falsch = E2, gleiche Zahl = alle E1.",
+      "who": "{Würfler}",
+      "open": true
+    },
+    {
+      "id": "m08",
+      "cat": "mittel",
+      "unit": 1,
+      "modes": [
+        "kamikaze",
+        "party"
+      ],
+      "text": "Würfle: 6 = Regelmacher (eigene Regel bis Spielende), sonst trinkst du.",
+      "who": "{Würfler}"
+    },
+    {
+      "id": "m09",
+      "cat": "mittel",
+      "unit": 0,
+      "modes": [
+        "kamikaze",
+        "party"
+      ],
+      "text": "{Spieler} rät deine nächste Zahl. Richtig = du trinkst E2, falsch = {Spieler} trinkt E1.",
+      "who": "{Spieler}",
+      "open": true
+    },
+    {
+      "id": "g01",
+      "cat": "spiel",
+      "unit": 0,
+      "modes": [
+        "party"
+      ],
+      "text": "Wasserfall: Alle trinken, {Würfler} hört zuerst auf, dann reihum.",
+      "who": "Alle"
+    },
+    {
+      "id": "g02",
+      "cat": "spiel",
+      "unit": 2,
+      "modes": [
+        "party"
+      ],
+      "timer": 60,
+      "text": "Kategorien: {Kategorie}. Reihum Begriffe, max. 5 Sek. pro Antwort. Wer hängt, trinkt.",
+      "who": "Alle",
+      "open": true
+    },
+    {
+      "id": "g03",
+      "cat": "spiel",
+      "unit": 1,
+      "modes": [
+        "party"
+      ],
+      "text": "Ich hab noch nie … {NieSaetze} Wer es schon gemacht hat, trinkt jeweils.",
+      "who": "Alle",
+      "open": true
+    },
+    {
+      "id": "g04",
+      "cat": "spiel",
+      "unit": 2,
+      "modes": [
+        "party"
+      ],
+      "text": "Wer würde eher {Frage} Alle zeigen auf 3 auf jemanden, die meisten Stimmen trinken.",
+      "who": "Alle",
+      "open": true
+    },
+    {
+      "id": "g05",
+      "cat": "spiel",
+      "unit": 2,
+      "modes": [
+        "party"
+      ],
+      "text": "Daumen-Master: {Spieler} legt bis zum nächsten Zug irgendwann den Daumen auf den Tisch. Wer es zuletzt merkt, trinkt.",
+      "who": "{Spieler}",
+      "open": true
+    },
+    {
+      "id": "g06",
+      "cat": "spiel",
+      "unit": 1,
+      "modes": [
+        "party"
+      ],
+      "text": "Fragenmeister: {Spieler} darf bis zum nächsten Zug nur mit Gegenfragen angesprochen werden. Wer antwortet, trinkt.",
+      "who": "Alle",
+      "open": true
+    },
+    {
+      "id": "g07",
+      "cat": "spiel",
+      "unit": 2,
+      "modes": [
+        "party"
+      ],
+      "text": "Bums: Reihum zählen, bei 7 und Vielfachen von 7 „Bums“ sagen. Fehler = trinken.",
+      "who": "Alle",
+      "open": true
+    },
+    {
+      "id": "g08",
+      "cat": "spiel",
+      "unit": 2,
+      "modes": [
+        "party"
+      ],
+      "text": "Schnick-Schnack-Schnuck: {Würfler} gegen {Spieler}, Best of 3. Der Verlierer trinkt.",
+      "who": "{Würfler} vs. {Spieler}"
+    },
+    {
+      "id": "g09",
+      "cat": "spiel",
+      "unit": 2,
+      "modes": [
+        "party"
+      ],
+      "active": false,
+      "text": "Wahrheit oder Pflicht light: {Spieler} wählt, Verweigern = trinken.",
+      "who": "{Spieler}"
+    },
+    {
+      "id": "g10",
+      "cat": "spiel",
+      "unit": 1,
+      "modes": [
+        "party"
+      ],
+      "text": "Kein Name: Bis zum nächsten Zug keine Vornamen sagen. Jeder Fehler = trinken.",
+      "who": "Alle",
+      "open": true
+    },
+    {
+      "id": "g11",
+      "cat": "spiel",
+      "unit": 0,
+      "modes": [
+        "party"
+      ],
+      "timer": 60,
+      "text": "Gesichtsfarbe: {Würfler} und {Spieler} schauen sich an, max. 60 Sek. Wer zuerst lacht, trinkt E2. Lacht keiner, trinken beide E1.",
+      "who": "{Würfler} vs. {Spieler}"
+    }
+  ],
+  "specials": [
+    {
+      "id": "x01",
+      "name": "U-Boot!",
+      "color": "#1E3A8A",
+      "text": "Der Käpten ruft: Ein U-Boot wird getrunken. [Wer trinkt? Ablauf folgt]",
+      "sound": "uboot"
+    },
+    {
+      "id": "x02",
+      "name": "Schnapshorn",
+      "color": "#065F46",
+      "text": "Das Schnapshorn ertönt: Alle stoßen an und trinken E1.",
+      "who": "Alle",
+      "sound": "horn"
+    },
+    {
+      "id": "x03",
+      "name": "Zielwasser",
+      "color": "#7C2D12",
+      "text": "{Würfler} wählt einen Trinkpartner bis Spielende."
+    },
+    {
+      "id": "x05",
+      "name": "Regelmacher",
+      "color": "#9A3412",
+      "text": "{Würfler} stellt eine Regel bis Spielende auf."
+    },
+    {
+      "id": "x06",
+      "name": "Doppelte Runde",
+      "color": "#78350F",
+      "active": true,
+      "text": "Bei der nächsten Aufgabe wird mehr getrunken: E2, egal was dort steht."
+    },
+    {
+      "id": "x07",
+      "name": "Spiegel",
+      "color": "#1E40AF",
+      "active": false,
+      "text": "Bis zum nächsten Zug macht {Spieler} alles nach, was {Würfler} macht."
+    },
+    {
+      "id": "x08",
+      "name": "Countdown-Duell",
+      "color": "#831843",
+      "active": false,
+      "text": "{Würfler} gegen {Spieler}: Wer zuerst „Prost“ ruft, gewinnt. Der Verlierer trinkt E2."
+    },
+    {
+      "id": "x09",
+      "name": "Stille Runde",
+      "color": "#374151",
+      "active": false,
+      "text": "Wer bis zum nächsten Zug redet, trinkt E1."
+    },
+    {
+      "id": "x10",
+      "name": "Gruppenfoto",
+      "color": "#0F766E",
+      "active": false,
+      "text": "Alle aufs Bild! Wer nicht drauf ist, trinkt E2."
+    },
+    {
+      "id": "x11",
+      "name": "Bombe!",
+      "color": "#7F1D1D",
+      "nfc": "bombe",
+      "fuse": [
+        20,
+        60
+      ],
+      "text": "Scannt die Kanonenkugel und gebt sie reihum weiter. Wer sie beim Knall in der Hand hat, trinkt E2.",
+      "sound": ""
+    }
+  ],
+  "insider": [],
+  "finale": "Jeder würfelt ein letztes Mal: 1–3 = E1, 4–6 = E2.",
+  "extras": {
+    "Kategorie": [
+      "Automarken",
+      "Biersorten",
+      "Fußballvereine",
+      "Disney-Filme",
+      "Cocktails",
+      "Hauptstädte",
+      "Schimpfwörter",
+      "Pizzabeläge"
+    ],
+    "Frage": [
+      "… beim ersten Date einschlafen?",
+      "… nachts um 3 noch Döner holen?",
+      "… sich auf der Party verlaufen?",
+      "… den Ex anschreiben?",
+      "… im Urlaub den Flug verpassen?"
+    ],
+    "NieSaetze": [
+      "… einen Flug verpasst.",
+      "… im Bus eingeschlafen.",
+      "… jemandem eine falsche Telefonnummer gegeben.",
+      "… nachts den Kühlschrank geplündert.",
+      "… beim Karaoke gesungen.",
+      "… eine Nachricht an die falsche Person geschickt."
+    ]
+  },
+  "maxE2PerRound": 1,
+  "joker": {
+    "_info": "2. NFC-Tag mit URL ?w=<ID>&joker. Freigeschaltet ab minPoints, 1x pro Spieler/Spiel. unit = was das Opfer trinkt. specialPoints = Punkte pro Person bei Specials.",
+    "minPoints": 5,
+    "unit": 2,
+    "specialPoints": 3,
+    "color": "#5B21B6"
+  },
+  "specialsPerGame": 3
+}
