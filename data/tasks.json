@@ -1,5 +1,5 @@
 {
-  "_info": "Platzhalter: {Spieler} = zufälliger anderer Spieler, {Würfler} = wer gerade würfelt, {Zahl} = gewürfelte Zahl, {Kategorie}/{Frage}/{NieSaetze} = aus 'extras'. unit: 1 = E1 (1 Schluck / 1 Shot), 2 = E2 (3 Schluck / 2 Shots), 3 = E3 (nur Specials, Wert offen), 0 = Einheit steht im Text. who = groß angezeigter Name/Gruppe auf der Aufgaben-Ansicht. timer = Sekunden für den Minispiel-Timer, nur wo eine Zeitgrenze zum Spiel gehört. open: true = wer trinkt, steht erst nach der Aufgabe fest (niemand vorausgewählt, beide Mengen angezeigt). E1/E2 im Text wird als Menge angezeigt. Pro Runde höchstens maxE2PerRound Aufgaben mit E2. modes: kamikaze, party. specialsPerGame: ungefähr so viele Specials pro Spiel; Abstand = Spielzeit / (specialsPerGame + 0,5), ±15 %.",
+  "_info": "Platzhalter: {Spieler} = zufälliger anderer Spieler, {Würfler} = wer gerade würfelt, {Zahl} = gewürfelte Zahl, {Kategorie}/{Frage}/{NieSaetze} = aus 'extras'. unit: 1 = E1 (1 Schluck / 1 Shot), 2 = E2 (3 Schluck / 2 Shots), 3 = E3 (nur Specials, Wert offen), 0 = Einheit steht im Text. who = groß angezeigter Name/Gruppe auf der Aufgaben-Ansicht. minPlayers = Aufgabe erst ab so vielen Spielern. boost (Specials) = Menge für alle Aufgaben der nächsten Runde. who „A bis B“ = alle in Sitzreihenfolge von A bis B. timer = Sekunden für den Minispiel-Timer, nur wo eine Zeitgrenze zum Spiel gehört. open: true = wer trinkt, steht erst nach der Aufgabe fest (niemand vorausgewählt, beide Mengen angezeigt). E1/E2 im Text wird als Menge angezeigt. Pro Runde höchstens maxE2PerRound Aufgaben mit E2. modes: kamikaze, party. specialsPerGame: ungefähr so viele Specials pro Spiel; Abstand = Spielzeit / (specialsPerGame + 0,5), ±15 %.",
   "units": {
     "1": {
       "Schluck": "1 Schluck",
@@ -169,7 +169,8 @@
       ],
       "text": "Wasserträger: {Spieler} trinkt jedes Mal mit, wenn {Würfler} trinkt, bis {Würfler} wieder dran ist.",
       "who": "{Spieler}",
-      "open": true
+      "open": true,
+      "active": false
     },
     {
       "id": "s15",
@@ -283,7 +284,7 @@
         "kamikaze",
         "party"
       ],
-      "text": "{Spieler} rät deine nächste Zahl. Richtig = du trinkst E2, falsch = {Spieler} trinkt E1.",
+      "text": "{Spieler} sagt eine Zahl von 1 bis 6, dann würfelst du nochmal. Richtig = du trinkst E2, falsch = {Spieler} trinkt E1.",
       "who": "{Spieler}",
       "open": true
     },
@@ -294,8 +295,9 @@
       "modes": [
         "party"
       ],
-      "text": "Wasserfall: Alle trinken, {Würfler} hört zuerst auf, dann reihum.",
-      "who": "Alle"
+      "text": "Wasserfall: {Würfler} fängt an zu trinken, dann steigt reihum einer nach dem anderen mit ein. Sobald {Spieler} mittrinkt, ist Schluss.",
+      "who": "{Würfler} bis {Spieler}",
+      "minPlayers": 3
     },
     {
       "id": "g02",
@@ -316,7 +318,7 @@
       "modes": [
         "party"
       ],
-      "text": "Ich hab noch nie … {NieSaetze} Wer es schon gemacht hat, trinkt jeweils.",
+      "text": "Ich hab noch nie {NieSaetze} Wer es schon gemacht hat, trinkt.",
       "who": "Alle",
       "open": true
     },
@@ -351,7 +353,8 @@
       ],
       "text": "Fragenmeister: {Spieler} darf bis zum nächsten Zug nur mit Gegenfragen angesprochen werden. Wer antwortet, trinkt.",
       "who": "Alle",
-      "open": true
+      "open": true,
+      "active": false
     },
     {
       "id": "g07",
@@ -405,7 +408,8 @@
       ],
       "timer": 60,
       "text": "Gesichtsfarbe: {Würfler} und {Spieler} schauen sich an, max. 60 Sek. Wer zuerst lacht, trinkt E2. Lacht keiner, trinken beide E1.",
-      "who": "{Würfler} vs. {Spieler}"
+      "who": "{Würfler} vs. {Spieler}",
+      "active": false
     }
   ],
   "specials": [
@@ -441,7 +445,8 @@
       "name": "Doppelte Runde",
       "color": "#78350F",
       "active": true,
-      "text": "Bei der nächsten Aufgabe wird mehr getrunken: E2, egal was dort steht."
+      "text": "In der nächsten Runde wird mehr getrunken: E2 statt E1. Die Menge ist dort schon eingerechnet.",
+      "boost": 2
     },
     {
       "id": "x07",

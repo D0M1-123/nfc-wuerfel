@@ -63,7 +63,7 @@ p { margin: 0; line-height: 1.5; }
 
 /* Punkte & Joker */
 .drank { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 12px; }
-.drank h3 { margin: 0; font-family: var(--head); font-size: 22px; font-weight: 700; }
+.drank h3, .stack h3 { margin: 0; font-family: var(--head); font-size: 22px; font-weight: 700; }
 .drank .sub { font-size: 14px; }
 .chips { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .chip { height: 56px; padding: 0 12px; border-radius: 14px; border: 1px solid var(--line2); background: transparent; font-size: 17px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -97,3 +97,8 @@ p { margin: 0; line-height: 1.5; }
 .crown-box div { display: flex; flex-direction: column; gap: 4px; }
 .crown-box b { color: #F5A524; font-size: 16px; }
 .crown-box span { font-size: 14px; line-height: 1.45; color: var(--soft); }
+.notice { padding: 12px 14px; border-radius: 12px; border: 1px solid #A78BFA; color: #DDD6FE; font-size: 14px; font-weight: 500; line-height: 1.4; }
+.last { display: grid; grid-template-columns: minmax(0, 1fr) 100px 100px; gap: 8px; align-items: center; }
+.last .name { font-size: 17px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.last .chip { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
+.last .chip span { font-size: 12px; font-weight: 500; }
