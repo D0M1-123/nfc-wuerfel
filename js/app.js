@@ -181,8 +181,8 @@ function nextTurn() {
   // Wirkung des Specials auf die nächste Runde, mit Hinweis dort
   const sp = S.screen === 'special' ? S.special : null;
   S.boost = (sp && sp.boost) || 0;
-  S.notice = S.boost ? `${sp.name}: Die höhere Menge ist bei allen Aufgaben schon eingerechnet.`
-    : sp && sp.who === 'Alle' ? `${sp.name}: +${points(JK().specialPoints)} für alle, schon addiert.` : '';
+  S.notice = S.boost ? `${sp.name.replace('!', '')}: Die höhere Menge ist bei allen Aufgaben schon eingerechnet.`
+    : sp && sp.who === 'Alle' ? `${sp.name.replace('!', '')}: +${points(JK().specialPoints)} für alle, schon addiert.` : '';
   S.turn = (S.turn + 1) % S.players.length;
   // Zeit um: laufende Runde fertig spielen, Finale erst wenn alle gleich oft dran waren
   if (timeUp() && S.turn === 0) { S.over = true; return go('final'); }
@@ -190,7 +190,7 @@ function nextTurn() {
   const specials = DATA.specials.filter((x) => x.active !== false);
   if (S.screen !== 'special' && specials.length && Date.now() - S.lastSpecialAt >= S.nextSpecialIn) {
     const x = rnd(specials);
-    S.special = { id: x.id, name: x.name, color: x.color, nfc: x.nfc || '', fuse: x.fuse || null, sound: x.sound || '', who: x.who || '', boost: x.boost || 0, text: fill(x.text, '') };
+    S.special = { id: x.id, name: x.name, color: x.color, nfc: x.nfc || '', fuse: x.fuse || null, sound: x.sound || '', who: x.who || '', amount: x.amount || '', boost: x.boost || 0, text: fill(x.text, '') };
     S.playSound = true;
     S.bomb = null;
     S.drank = x.who === 'Alle' ? S.players.map((_, i) => i) : [];
@@ -289,6 +289,7 @@ const views = {
       <div class="${ask && !waiting ? 'lead' : 'center'}">
         ${x.id === 'x01' ? '<div class="slot">Käpten-Animation (später)</div>' : ''}
         <h1 style="font-size:48px">${esc(x.nfc === 'bombe' && S.bomb && S.bomb.boom ? 'BUMM!' : x.name)}</h1>
+        ${x.amount ? `<div class="amount">Alle: ${esc(x.amount)}</div>` : ''}
         ${x.nfc === 'bombe' ? bombBody(x) : `<p style="font-size:18px">${esc(withAmounts(x.text))}</p>`}
         ${x.who === 'Alle' ? `<p class="sub">+${points(JK().specialPoints)} für alle, wird automatisch addiert.</p>` : ''}
         ${x.sound ? '<button class="btn-ghost" data-a="sound" style="color:#fff;border-color:rgba(255,255,255,.5)">Ton nochmal</button>' : ''}
