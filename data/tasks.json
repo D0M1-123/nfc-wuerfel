@@ -261,7 +261,7 @@
         "kamikaze",
         "party"
       ],
-      "text": "Höher oder niedriger als {Zahl}? Sag es an und würfle nochmal. Falsch = E2, gleiche Zahl = alle E1.",
+      "text": "Ist dein nächster Wurf höher oder niedriger als {Zahl}? Sag es an und würfle nochmal. Richtig = niemand trinkt. Falsch = du trinkst E2. Wieder eine {Zahl} = alle trinken E1.",
       "who": "{Würfler}",
       "open": true
     },
@@ -432,13 +432,15 @@
       "id": "x03",
       "name": "Zielwasser",
       "color": "#7C2D12",
-      "text": "{Würfler} wählt einen Trinkpartner bis Spielende."
+      "text": "{Würfler} wählt einen Trinkpartner bis Spielende.",
+      "active": false
     },
     {
       "id": "x05",
       "name": "Regelmacher",
       "color": "#9A3412",
-      "text": "{Würfler} stellt eine Regel bis Spielende auf."
+      "text": "{Würfler} stellt eine Regel bis Spielende auf.",
+      "active": false
     },
     {
       "id": "x06",
@@ -510,12 +512,48 @@
       "… im Urlaub den Flug verpassen?"
     ],
     "NieSaetze": [
-      "… einen Flug verpasst.",
-      "… im Bus eingeschlafen.",
+      "… in ein Auto gekotzt.",
+      "… in ein Taxi gekotzt.",
+      "… auf einer Party in ein fremdes Bett gekotzt.",
+      "… mich auf einer Party übergeben und danach weitergefeiert.",
+      "… beim Kotzen den Eimer verfehlt.",
+      "… nach einer Party nicht mehr gewusst, wie ich heimgekommen bin.",
+      "… in Klamotten und Schuhen im Bett aufgewacht.",
+      "… an einem Ort aufgewacht, den ich nicht kannte.",
+      "… auf einer Toilette eingeschlafen.",
+      "… auf einer Party geschlafen und mit Stift im Gesicht aufgewacht.",
+      "… im Bus oder Zug eingeschlafen und meine Haltestelle verpasst.",
+      "… draußen gepinkelt und mich dabei erwischen lassen.",
+      "… mir vor Lachen in die Hose gemacht.",
+      "… in einen Pool gepinkelt.",
+      "… in der Dusche gepinkelt.",
+      "… den Namen von jemandem vergessen, mit dem ich geknutscht habe.",
+      "… mit jemandem aus dieser Runde geknutscht.",
+      "… an einem Abend mit mehr als einer Person geknutscht.",
+      "… betrunken meinem Ex geschrieben.",
+      "… eine peinliche Nachricht an die falsche Person geschickt.",
+      "… eine Sprachnachricht am nächsten Morgen sofort gelöscht.",
       "… jemandem eine falsche Telefonnummer gegeben.",
-      "… nachts den Kühlschrank geplündert.",
-      "… beim Karaoke gesungen.",
-      "… eine Nachricht an die falsche Person geschickt."
+      "… ein Date durch den Hinterausgang verlassen.",
+      "… jemanden geghostet und dann zufällig getroffen.",
+      "… jemandem zurückgewunken, der gar nicht mich gemeint hat.",
+      "… Hausverbot bekommen.",
+      "… einen Rauswurf aus einem Club kassiert.",
+      "… im Club so getan, als wäre ich mit dem DJ befreundet.",
+      "… auf einem Tisch getanzt.",
+      "… beim Karaoke komplett versagt.",
+      "… auf einer Party etwas kaputt gemacht und nichts gesagt.",
+      "… auf einer Party heimlich den Kühlschrank geplündert.",
+      "… nachts einen Döner gegessen und morgens die Reste im Bett gefunden.",
+      "… betrunken etwas im Internet bestellt und es vergessen.",
+      "… mein Handy ins Klo fallen lassen.",
+      "… mein Handy gesucht, während ich damit telefoniert habe.",
+      "… mich krankgemeldet, weil ich einen Kater hatte.",
+      "… verkatert bei der Arbeit oder in der Schule gesessen.",
+      "… laut gefurzt und jemand anderen beschuldigt.",
+      "… dieselbe Unterhose drei Tage getragen.",
+      "… Essen vom Boden gegessen, obwohl es alle gesehen haben.",
+      "… beim Trinkspiel heimlich geschummelt."
     ]
   },
   "maxE2PerRound": 1,

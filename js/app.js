@@ -22,7 +22,7 @@ const rnd = (arr) => arr[Math.floor(Math.random() * arr.length)];
 const shuffle = (arr) => { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const save = () => { try { localStorage.setItem(STORE_KEY, JSON.stringify(S)); } catch (e) { /* privat-Modus */ } };
 const load = () => { try { return JSON.parse(localStorage.getItem(STORE_KEY)); } catch (e) { return null; } };
-const fresh = () => ({ screen: 'start', mode: 'party', minutes: 15, players: [], turn: 0, round: 0, list: [], pick: 0, special: null, startedAt: 0, lastSpecialAt: 0, nextSpecialIn: 0, drank: [], joker: null, crown: null, crownEvent: '', over: false, boost: 0, notice: '', last: {} });
+const fresh = () => ({ screen: 'start', mode: 'party', minutes: 15, players: [], turn: 0, round: 0, list: [], pick: 0, special: null, startedAt: 0, lastSpecialAt: 0, nextSpecialIn: 0, drank: [], joker: null, crown: null, crownEvent: '', over: false, boost: 0, notice: '', last: {}, nie: [] });
 const remainingMs = () => S.startedAt ? S.startedAt + S.minutes * 60000 - Date.now() : S.minutes * 60000;
 const clock = () => { const s = Math.max(0, Math.ceil(remainingMs() / 1000)); return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); };
 const progress = () => Math.min(100, Math.max(0, 100 - remainingMs() / (S.minutes * 600)));
@@ -49,6 +49,13 @@ function pickOther() {
   return others.length ? rnd(others).name : me;
 }
 
+// Jeder „Ich hab noch nie“-Satz kommt erst wieder dran, wenn alle anderen einmal gezeigt wurden
+function nextNie(all) {
+  S.nie = (S.nie || []).filter((x) => all.includes(x));
+  if (!S.nie.length) S.nie = shuffle(all);
+  return S.nie.pop() || '…';
+}
+
 function fill(text, n, other) {
   const me = current().name;
   other = other || pickOther();
@@ -59,7 +66,7 @@ function fill(text, n, other) {
     .replace(/\{Zahl\}/g, n)
     .replace(/\{Kategorie\}/g, () => rnd(ex.Kategorie || ['Freie Wahl']))
     .replace(/\{Frage\}/g, () => rnd(ex.Frage || ['…?']))
-    .replace(/\{NieSaetze\}/g, () => shuffle(ex.NieSaetze || []).slice(0, 1).join(''));
+    .replace(/\{NieSaetze\}/g, () => nextNie(ex.NieSaetze || []));
 }
 
 function newList() {
@@ -76,6 +83,9 @@ function newList() {
     if (isE2(t)) { if (e2 >= maxE2) continue; e2++; }
     picked.push(t);
   }
+  // „Höher oder niedriger als {Zahl}“ nicht auf 1 oder 6, sonst ist die Antwort klar
+  const z = picked.findIndex((t) => t.text.includes('als {Zahl}'));
+  if (z === 0 || z === 5) { const m = 2 + Math.floor(Math.random() * 2); [picked[z], picked[m]] = [picked[m], picked[z]]; }
   S.list = picked.map((t, i) => {
     const other = pickOther();
     return { id: t.id, cat: t.cat, unit: S.boost || t.unit || 0, timer: t.timer || 0, open: !!t.open,
