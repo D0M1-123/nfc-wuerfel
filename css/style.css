@@ -47,7 +47,6 @@ p { margin: 0; line-height: 1.5; }
 .task .t span:first-child { font-size: 15px; line-height: 1.35; font-weight: 500; }
 .task .t span:last-child:not(:first-child) { font-size: 13px; font-weight: 600; color: var(--muted); }
 .big { font-family: var(--head); font-size: 120px; line-height: 1; font-weight: 700; }
-.slot { width: 100%; aspect-ratio: 16 / 9; border: 2px dashed rgba(255,255,255,.45); border-radius: 20px; display: flex; align-items: center; justify-content: center; color: rgba(255,255,255,.85); font-size: 14px; }
 .dice { width: 72px; height: 72px; }
 .row-in { animation: rowIn .35s ease-out both; }
 .spin { animation: spin .5s linear infinite; }
@@ -102,3 +101,11 @@ p { margin: 0; line-height: 1.5; }
 .last .name { font-size: 17px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .last .chip { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
 .last .chip span { font-size: 12px; font-weight: 500; }
+/* U-Boot: rotes Alarmlicht, ruhiger Puls (0,6 Hz, kein Stroboskop) */
+.alarm { position: fixed; inset: 0; z-index: 0; pointer-events: none; background: radial-gradient(circle at 50% 24%, #DC2626 0, #991B1B 45%, #450A0A 100%); opacity: .35; animation: alarm 1.6s ease-in-out infinite; }
+.special > .label, .special > .btn { position: relative; z-index: 1; }
+.special .center > :not(.alarm) { position: relative; z-index: 1; }
+.lamp { width: 96px; height: 96px; margin: 0 auto 12px; border-radius: 50%; border: 6px solid #1C0303; background: radial-gradient(circle at 40% 35%, #FECACA 0, #EF4444 35%, #991B1B 100%); box-shadow: 0 0 60px 16px rgba(239,68,68,.6); animation: lamp 1.6s ease-in-out infinite; }
+@keyframes alarm { 0%, 100% { opacity: .1; } 50% { opacity: .9; } }
+@keyframes lamp { 0%, 100% { filter: brightness(.45); box-shadow: 0 0 10px 0 rgba(239,68,68,.2); } 50% { filter: brightness(1.15); box-shadow: 0 0 80px 28px rgba(239,68,68,.75); } }
+@media (prefers-reduced-motion: reduce) { .alarm, .lamp { animation: none; } }

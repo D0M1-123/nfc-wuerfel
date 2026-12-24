@@ -22,7 +22,7 @@ const rnd = (arr) => arr[Math.floor(Math.random() * arr.length)];
 const shuffle = (arr) => { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const save = () => { try { localStorage.setItem(STORE_KEY, JSON.stringify(S)); } catch (e) { /* privat-Modus */ } };
 const load = () => { try { return JSON.parse(localStorage.getItem(STORE_KEY)); } catch (e) { return null; } };
-const fresh = () => ({ screen: 'start', mode: 'party', minutes: 15, players: [], turn: 0, round: 0, list: [], pick: 0, special: null, startedAt: 0, lastSpecialAt: 0, nextSpecialIn: 0, drank: [], joker: null, crown: null, crownEvent: '', over: false, boost: 0, notice: '', last: {}, nie: [] });
+const fresh = () => ({ screen: 'start', mode: 'party', minutes: 15, players: [], turn: 0, round: 0, list: [], pick: 0, special: null, startedAt: 0, lastSpecialAt: 0, nextSpecialIn: 0, drank: [], joker: null, crown: null, crownEvent: '', over: false, boost: 0, notice: '', last: {}, bags: {} });
 const remainingMs = () => S.startedAt ? S.startedAt + S.minutes * 60000 - Date.now() : S.minutes * 60000;
 const clock = () => { const s = Math.max(0, Math.ceil(remainingMs() / 1000)); return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); };
 const progress = () => Math.min(100, Math.max(0, 100 - remainingMs() / (S.minutes * 600)));
@@ -49,24 +49,27 @@ function pickOther() {
   return others.length ? rnd(others).name : me;
 }
 
-// Jeder „Ich hab noch nie“-Satz kommt erst wieder dran, wenn alle anderen einmal gezeigt wurden
-function nextNie(all) {
-  S.nie = (S.nie || []).filter((x) => all.includes(x));
-  if (!S.nie.length) S.nie = shuffle(all);
-  return S.nie.pop() || '…';
+// Sätze, Fragen und Kategorien kommen erst wieder dran, wenn alle anderen einmal gezeigt wurden
+function nextExtra(key) {
+  const all = (DATA.extras || {})[key] || [];
+  S.bags = S.bags || {};
+  let bag = (S.bags[key] || []).filter((x) => all.includes(x));
+  if (!bag.length) bag = shuffle(all);
+  const x = bag.pop();
+  S.bags[key] = bag;
+  return x || '…';
 }
 
 function fill(text, n, other) {
   const me = current().name;
   other = other || pickOther();
-  const ex = DATA.extras || {};
   return text
     .replace(/\{Würfler\}/g, me)
     .replace(/\{Spieler\}/g, other)
     .replace(/\{Zahl\}/g, n)
-    .replace(/\{Kategorie\}/g, () => rnd(ex.Kategorie || ['Freie Wahl']))
-    .replace(/\{Frage\}/g, () => rnd(ex.Frage || ['…?']))
-    .replace(/\{NieSaetze\}/g, () => nextNie(ex.NieSaetze || []));
+    .replace(/\{Kategorie\}/g, () => nextExtra('Kategorie'))
+    .replace(/\{Frage\}/g, () => nextExtra('Frage'))
+    .replace(/\{NieSaetze\}/g, () => nextExtra('NieSaetze'));
 }
 
 function newList() {
@@ -287,7 +290,7 @@ const views = {
     return `<section class="screen special">
       <div class="label" style="color:rgba(255,255,255,.8)">Special-Event · ${esc(current().name)} ist dran</div>
       <div class="${ask && !waiting ? 'lead' : 'center'}">
-        ${x.id === 'x01' ? '<div class="slot">Käpten-Animation (später)</div>' : ''}
+        ${x.id === 'x01' ? '<div class="alarm" aria-hidden="true"></div><div class="lamp" aria-hidden="true"></div>' : ''}
         <h1 style="font-size:48px">${esc(x.nfc === 'bombe' && S.bomb && S.bomb.boom ? 'BUMM!' : x.name)}</h1>
         ${x.amount ? `<div class="amount">Alle: ${esc(x.amount)}</div>` : ''}
         ${x.nfc === 'bombe' ? bombBody(x) : `<p style="font-size:18px">${esc(withAmounts(x.text))}</p>`}
@@ -378,14 +381,26 @@ function tone(ac, { type = 'sine', f0, f1 = f0, t = 0, dur, vol = 0.4, lp = 0 })
 const SOUNDS = {
   // Schnapshorn: tiefer Horn-Akkord, viermal lang
   horn: (ac) => [0, 1.9, 3.8, 5.7].forEach((t) => [110, 138.6, 165].forEach((f) => tone(ac, { type: 'sawtooth', f0: f * 0.97, f1: f, t, dur: 1.7, vol: 0.18, lp: 900 }))),
-  // U-Boot: zwei Sonar-Pings, dann Tauch-Alarm
+  // U-Boot: Alarmsirene, viermal auf- und abschwellend (gleicher Takt wie das rote Licht: 1,6 s)
   uboot: (ac) => {
-    [0, 0.9].forEach((t) => tone(ac, { f0: 1400, f1: 1300, t, dur: 0.7, vol: 0.35 }));
-    [2.0, 2.7, 3.4].forEach((t) => tone(ac, { type: 'square', f0: 420, f1: 300, t, dur: 0.55, vol: 0.15, lp: 1500 }));
+    const t0 = ac.currentTime + 0.05, n = 4, cyc = 1.6;
+    const g = ac.createGain(), lp = ac.createBiquadFilter();
+    lp.type = 'lowpass'; lp.frequency.value = 1600;
+    g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(0.22, t0 + 0.1);
+    g.gain.setValueAtTime(0.22, t0 + n * cyc - 0.3); g.gain.exponentialRampToValueAtTime(0.0001, t0 + n * cyc);
+    lp.connect(g); g.connect(ac.destination);
+    [['sawtooth', 1], ['square', 1.01]].forEach(([type, k]) => {
+      const o = ac.createOscillator(); o.type = type; o.frequency.setValueAtTime(260 * k, t0);
+      for (let c = 0; c < n; c++) {
+        o.frequency.exponentialRampToValueAtTime(620 * k, t0 + (c + 0.5) * cyc);
+        o.frequency.exponentialRampToValueAtTime(260 * k, t0 + (c + 1) * cyc);
+      }
+      o.connect(lp); o.start(t0); o.stop(t0 + n * cyc + 0.05);
+    });
   },
   boom: (ac) => tone(ac, { type: 'sawtooth', f0: 180, f1: 40, dur: 0.9, vol: 0.6 })
 };
-const SOUND_MS = { horn: 7400, uboot: 4000 };
+const SOUND_MS = { horn: 7400, uboot: 6500 };
 let soundUntil = 0;   // „Ton nochmal“ erst wieder, wenn der Ton durch ist (sonst überlagert er sich)
 function play(name) {
   const ac = audio();
