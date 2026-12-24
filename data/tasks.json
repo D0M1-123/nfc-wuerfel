@@ -1,5 +1,5 @@
 {
-  "_info": "Platzhalter: {Spieler} = zufälliger anderer Spieler, {Würfler} = wer gerade würfelt, {Zahl} = gewürfelte Zahl, {Kategorie}/{Frage}/{NieSaetze} = aus 'extras'. unit: 1 = E1 (1 Schluck / 1 Shot), 2 = E2 (3 Schluck / 2 Shots), 3 = E3 (nur Specials, Wert offen), 0 = Einheit steht im Text. who = groß angezeigter Name/Gruppe auf der Aufgaben-Ansicht. minPlayers = Aufgabe erst ab so vielen Spielern. boost (Specials) = Menge für alle Aufgaben der nächsten Runde. who „A bis B“ = alle in Sitzreihenfolge von A bis B. timer = Sekunden für den Minispiel-Timer, nur wo eine Zeitgrenze zum Spiel gehört. open: true = wer trinkt, steht erst nach der Aufgabe fest (niemand vorausgewählt, beide Mengen angezeigt). E1/E2 im Text wird als Menge angezeigt. Pro Runde höchstens maxE2PerRound Aufgaben mit E2. modes: kamikaze, party. specialsPerGame: ungefähr so viele Specials pro Spiel; Abstand = Spielzeit / (specialsPerGame + 0,5), ±15 %.",
+  "_info": "Platzhalter: {Spieler} = zufälliger anderer Spieler, {Würfler} = wer gerade würfelt, {Zahl} = gewürfelte Zahl, {Kategorie}/{Frage}/{NieSaetze} = aus 'extras'. unit: 1 = E1 (1 Schluck / 1 Shot), 2 = E2 (3 Schluck / 2 Shots), 3 = E3 (nur Specials, Wert offen), 0 = Einheit steht im Text. who = groß angezeigter Name/Gruppe auf der Aufgaben-Ansicht. minPlayers = Aufgabe erst ab so vielen Spielern. boost (Specials) = Menge für alle Aufgaben der nächsten Runde. who „A bis B“ = alle in Sitzreihenfolge von A bis B. timer = Sekunden für den Minispiel-Timer, nur wo eine Zeitgrenze zum Spiel gehört. open: true = wer trinkt, steht erst nach der Aufgabe fest (niemand vorausgewählt, beide Mengen angezeigt). E1/E2 im Text wird als Menge angezeigt. Pro Runde höchstens maxE2PerRound Aufgaben mit E2. modes: kamikaze, party. specialsPerGame: ungefähr so viele Specials pro Spiel; Abstand = Spielzeit / (specialsPerGame + 0,5), ±15 %. title/sub = kurze Zeile in der Runde ({Menge} = Menge der Aufgabe, E2(Name) = Menge in dessen Getränk). head = Überschrift auf dem Aufgaben-Screen (sonst title). outcomes = Ergebnis-Kacheln: if/then = Anzeige, who = wer dann trinkt (Vorauswahl), unit = Einheit für die Punkte.",
   "units": {
     "1": {
       "Schluck": "1 Schluck",
@@ -24,6 +24,8 @@
         "kamikaze",
         "party"
       ],
+      "title": "{Spieler} trinkt",
+      "sub": "{Menge}",
       "text": "{Spieler} trinkt.",
       "who": "{Spieler}"
     },
@@ -35,6 +37,8 @@
         "kamikaze",
         "party"
       ],
+      "title": "Alle Frauen",
+      "sub": "{Menge}",
       "text": "Alle Frauen trinken.",
       "who": "Alle Frauen"
     },
@@ -46,6 +50,8 @@
         "kamikaze",
         "party"
       ],
+      "title": "Alle Männer",
+      "sub": "{Menge}",
       "text": "Alle Männer trinken.",
       "who": "Alle Männer"
     },
@@ -57,6 +63,8 @@
         "kamikaze",
         "party"
       ],
+      "title": "{Würfler} verteilt",
+      "sub": "{Menge}",
       "text": "{Würfler} verteilt.",
       "who": "{Würfler} verteilt"
     },
@@ -68,6 +76,8 @@
         "kamikaze",
         "party"
       ],
+      "title": "Linker Nachbar",
+      "sub": "{Menge}",
       "text": "Dein linker Nachbar trinkt.",
       "who": "Linker Nachbar"
     },
@@ -79,6 +89,8 @@
         "kamikaze",
         "party"
       ],
+      "title": "Rechter Nachbar",
+      "sub": "{Menge}",
       "text": "Dein rechter Nachbar trinkt.",
       "who": "Rechter Nachbar"
     },
@@ -90,6 +102,8 @@
         "kamikaze",
         "party"
       ],
+      "title": "Alle außer {Würfler}",
+      "sub": "{Menge}",
       "text": "Alle außer {Würfler} trinken.",
       "who": "Alle außer {Würfler}"
     },
@@ -101,6 +115,8 @@
         "kamikaze",
         "party"
       ],
+      "title": "Der/die Jüngste",
+      "sub": "{Menge}",
       "text": "Der/die Jüngste trinkt.",
       "who": "Der/die Jüngste"
     },
@@ -112,6 +128,8 @@
         "kamikaze",
         "party"
       ],
+      "title": "Der/die Älteste",
+      "sub": "{Menge}",
       "text": "Der/die Älteste trinkt.",
       "who": "Der/die Älteste"
     },
@@ -123,6 +141,8 @@
         "kamikaze",
         "party"
       ],
+      "title": "Alle mit Brille",
+      "sub": "{Menge}",
       "text": "Alle mit Brille trinken.",
       "who": "Alle mit Brille"
     },
@@ -134,6 +154,8 @@
         "kamikaze",
         "party"
       ],
+      "title": "Anstoßen",
+      "sub": "{Würfler} & {Spieler} · {Menge}",
       "text": "{Spieler} und {Würfler} stoßen an und trinken.",
       "who": "{Spieler} & {Würfler}"
     },
@@ -145,6 +167,8 @@
         "kamikaze",
         "party"
       ],
+      "title": "Weiteste Anreise",
+      "sub": "{Menge}",
       "text": "Wer heute am weitesten angereist ist, trinkt.",
       "who": "Weiteste Anreise"
     },
@@ -156,6 +180,8 @@
         "kamikaze",
         "party"
       ],
+      "title": "Alle Singles",
+      "sub": "{Menge}",
       "text": "Wer Single ist, trinkt.",
       "who": "Alle Singles"
     },
@@ -167,6 +193,8 @@
         "kamikaze",
         "party"
       ],
+      "title": "Wasserträger",
+      "sub": "{Spieler} trinkt mit {Würfler} mit",
       "text": "Wasserträger: {Spieler} trinkt jedes Mal mit, wenn {Würfler} trinkt, bis {Würfler} wieder dran ist.",
       "who": "{Spieler}",
       "open": true,
@@ -180,6 +208,8 @@
         "kamikaze",
         "party"
       ],
+      "title": "Glück gehabt",
+      "sub": "Niemand trinkt",
       "text": "Glück gehabt: Niemand trinkt.",
       "who": "Niemand"
     },
@@ -191,9 +221,25 @@
         "kamikaze",
         "party"
       ],
-      "text": "Würfle nochmal: gerade = du trinkst E2, ungerade = alle anderen E1.",
+      "title": "Gerade oder ungerade",
+      "sub": "{Würfler} würfelt nochmal · bis E2",
+      "text": "{Würfler} würfelt nochmal.",
       "who": "{Würfler}",
-      "open": true
+      "open": true,
+      "outcomes": [
+        {
+          "if": "Gerade",
+          "then": "{Würfler} · E2({Würfler})",
+          "who": "{Würfler}",
+          "unit": 2
+        },
+        {
+          "if": "Ungerade",
+          "then": "Alle anderen · E1",
+          "who": "Alle außer {Würfler}",
+          "unit": 1
+        }
+      ]
     },
     {
       "id": "m02",
@@ -203,9 +249,25 @@
         "kamikaze",
         "party"
       ],
-      "text": "Würfle nochmal: 1–3 = {Spieler} trinkt E2, 4–6 = du verteilst E2.",
+      "title": "Klein oder groß",
+      "sub": "{Würfler} würfelt nochmal · E2",
+      "text": "{Würfler} würfelt nochmal.",
       "who": "{Würfler}",
-      "open": true
+      "open": true,
+      "outcomes": [
+        {
+          "if": "1 bis 3",
+          "then": "{Spieler} · E2({Spieler})",
+          "who": "{Spieler}",
+          "unit": 2
+        },
+        {
+          "if": "4 bis 6",
+          "then": "{Würfler} verteilt E2",
+          "who": "",
+          "unit": 2
+        }
+      ]
     },
     {
       "id": "m03",
@@ -215,8 +277,24 @@
         "kamikaze",
         "party"
       ],
-      "text": "{Spieler} würfelt gegen dich: Die kleinere Zahl trinkt.",
-      "who": "{Würfler} vs. {Spieler}"
+      "title": "Würfel-Duell",
+      "sub": "{Würfler} gegen {Spieler} · {Menge}",
+      "text": "{Würfler} und {Spieler} würfeln je einmal gegeneinander.",
+      "who": "{Würfler} vs. {Spieler}",
+      "outcomes": [
+        {
+          "if": "Kleinere Zahl",
+          "then": "trinkt E2",
+          "who": "",
+          "unit": 2
+        },
+        {
+          "if": "Gleiche Zahl",
+          "then": "Nochmal würfeln",
+          "who": "",
+          "unit": 0
+        }
+      ]
     },
     {
       "id": "m04",
@@ -226,9 +304,19 @@
         "kamikaze",
         "party"
       ],
-      "text": "Alle würfeln reihum: Die niedrigste Zahl trinkt.",
+      "title": "Niedrigste Zahl",
+      "sub": "Alle würfeln · {Menge}",
+      "text": "Alle würfeln einmal reihum.",
       "who": "Alle",
-      "open": true
+      "open": true,
+      "outcomes": [
+        {
+          "if": "Niedrigste Zahl",
+          "then": "trinkt E2",
+          "who": "",
+          "unit": 2
+        }
+      ]
     },
     {
       "id": "m05",
@@ -238,9 +326,19 @@
         "kamikaze",
         "party"
       ],
-      "text": "Würfle nochmal und zähle so viele Plätze nach links ab. Diese Person trinkt. Die Reihenfolge bleibt gleich.",
+      "title": "Abzählen",
+      "sub": "{Würfler} würfelt nochmal · {Menge}",
+      "text": "{Würfler} würfelt nochmal und zählt so viele Plätze nach links. Danach geht es normal weiter.",
       "who": "{Würfler}",
-      "open": true
+      "open": true,
+      "outcomes": [
+        {
+          "if": "Wer dort sitzt",
+          "then": "trinkt E1",
+          "who": "",
+          "unit": 1
+        }
+      ]
     },
     {
       "id": "m06",
@@ -250,8 +348,24 @@
         "kamikaze",
         "party"
       ],
-      "text": "Pasch-Jagd: Du und {Spieler} würfelt. Gleiche Zahl = beide trinken, sonst niemand.",
-      "who": "{Würfler} & {Spieler}"
+      "title": "Pasch-Jagd",
+      "sub": "{Würfler} & {Spieler} · {Menge}",
+      "text": "{Würfler} und {Spieler} würfeln je einmal.",
+      "who": "{Würfler} & {Spieler}",
+      "outcomes": [
+        {
+          "if": "Gleiche Zahl",
+          "then": "Beide · E2",
+          "who": "{Würfler} & {Spieler}",
+          "unit": 2
+        },
+        {
+          "if": "Verschieden",
+          "then": "Niemand trinkt",
+          "who": "",
+          "unit": 0
+        }
+      ]
     },
     {
       "id": "m07",
@@ -261,9 +375,32 @@
         "kamikaze",
         "party"
       ],
-      "text": "Ist dein nächster Wurf höher oder niedriger als {Zahl}? Sag es an und würfle nochmal. Richtig = niemand trinkt. Falsch = du trinkst E2. Wieder eine {Zahl} = alle trinken E1.",
+      "title": "Höher oder niedriger",
+      "sub": "{Würfler} würfelt nochmal · bis E2({Würfler})",
+      "text": "{Würfler} sagt „höher“ oder „niedriger“ und würfelt nochmal.",
       "who": "{Würfler}",
-      "open": true
+      "open": true,
+      "head": "Höher oder niedriger als {Zahl}?",
+      "outcomes": [
+        {
+          "if": "Richtig",
+          "then": "Niemand trinkt",
+          "who": "",
+          "unit": 0
+        },
+        {
+          "if": "Falsch",
+          "then": "{Würfler} · E2({Würfler})",
+          "who": "{Würfler}",
+          "unit": 2
+        },
+        {
+          "if": "Wieder eine {Zahl}",
+          "then": "Alle · E1",
+          "who": "Alle",
+          "unit": 1
+        }
+      ]
     },
     {
       "id": "m08",
@@ -273,8 +410,24 @@
         "kamikaze",
         "party"
       ],
-      "text": "Würfle: 6 = Regelmacher (eigene Regel bis Spielende), sonst trinkst du.",
-      "who": "{Würfler}"
+      "title": "Regelmacher",
+      "sub": "{Würfler} würfelt nochmal · 6 = Regel, sonst E1({Würfler})",
+      "text": "{Würfler} würfelt nochmal.",
+      "who": "{Würfler}",
+      "outcomes": [
+        {
+          "if": "Eine 6",
+          "then": "{Würfler} stellt eine Regel auf, bis Spielende",
+          "who": "",
+          "unit": 0
+        },
+        {
+          "if": "1 bis 5",
+          "then": "{Würfler} · E1({Würfler})",
+          "who": "{Würfler}",
+          "unit": 1
+        }
+      ]
     },
     {
       "id": "m09",
@@ -284,9 +437,25 @@
         "kamikaze",
         "party"
       ],
-      "text": "{Spieler} sagt eine Zahl von 1 bis 6, dann würfelst du nochmal. Richtig = du trinkst E2, falsch = {Spieler} trinkt E1.",
+      "title": "Zahl raten",
+      "sub": "{Spieler} rät, {Würfler} würfelt · bis E2({Würfler})",
+      "text": "{Spieler} sagt eine Zahl von 1 bis 6, dann würfelt {Würfler} nochmal.",
       "who": "{Spieler}",
-      "open": true
+      "open": true,
+      "outcomes": [
+        {
+          "if": "Richtig geraten",
+          "then": "{Würfler} · E2({Würfler})",
+          "who": "{Würfler}",
+          "unit": 2
+        },
+        {
+          "if": "Falsch geraten",
+          "then": "{Spieler} · E1({Spieler})",
+          "who": "{Spieler}",
+          "unit": 1
+        }
+      ]
     },
     {
       "id": "g01",
@@ -295,6 +464,8 @@
       "modes": [
         "party"
       ],
+      "title": "Wasserfall",
+      "sub": "Reihum von {Würfler} bis {Spieler} · {Menge}",
       "text": "Wasserfall: {Würfler} fängt an und trinkt, dann trinkt reihum jeder einmal, bis {Spieler} getrunken hat. Danach ist Schluss.",
       "who": "{Würfler} bis {Spieler}",
       "minPlayers": 3
@@ -306,6 +477,8 @@
       "modes": [
         "party"
       ],
+      "title": "Kategorien",
+      "sub": "{Kategorie} · {Menge}",
       "timer": 60,
       "text": "Kategorien: {Kategorie}. Reihum Begriffe, max. 5 Sek. pro Antwort. Wer hängt, trinkt.",
       "who": "Alle",
@@ -318,6 +491,8 @@
       "modes": [
         "party"
       ],
+      "title": "Ich hab noch nie",
+      "sub": "Alle · {Menge}",
       "text": "Ich hab noch nie {NieSaetze} Wer es schon gemacht hat, trinkt.",
       "who": "Alle",
       "open": true
@@ -329,6 +504,8 @@
       "modes": [
         "party"
       ],
+      "title": "Wer würde eher …",
+      "sub": "Alle zeigen auf jemanden · {Menge}",
       "text": "Wer würde eher {Frage} Alle zeigen auf 3 auf jemanden, die meisten Stimmen trinken.",
       "who": "Alle",
       "open": true
@@ -340,6 +517,8 @@
       "modes": [
         "party"
       ],
+      "title": "Daumen-Master",
+      "sub": "{Spieler} legt den Daumen auf · {Menge}",
       "text": "Daumen-Master: {Spieler} legt bis zum nächsten Zug irgendwann den Daumen auf den Tisch. Wer es zuletzt merkt, trinkt.",
       "who": "{Spieler}",
       "open": true
@@ -351,6 +530,8 @@
       "modes": [
         "party"
       ],
+      "title": "Fragenmeister",
+      "sub": "{Spieler} · {Menge}",
       "text": "Fragenmeister: {Spieler} darf bis zum nächsten Zug nur mit Gegenfragen angesprochen werden. Wer antwortet, trinkt.",
       "who": "Alle",
       "open": true,
@@ -363,6 +544,8 @@
       "modes": [
         "party"
       ],
+      "title": "Bums",
+      "sub": "Alle zählen reihum · {Menge}",
       "text": "Bums: Reihum zählen, bei 7 und Vielfachen von 7 „Bums“ sagen. Fehler = trinken.",
       "who": "Alle",
       "open": true
@@ -374,6 +557,8 @@
       "modes": [
         "party"
       ],
+      "title": "Schnick-Schnack-Schnuck",
+      "sub": "{Würfler} gegen {Spieler} · {Menge}",
       "text": "Schnick-Schnack-Schnuck: {Würfler} gegen {Spieler}, Best of 3. Der Verlierer trinkt.",
       "who": "{Würfler} vs. {Spieler}"
     },
@@ -384,6 +569,8 @@
       "modes": [
         "party"
       ],
+      "title": "Wahrheit oder Pflicht",
+      "sub": "{Spieler} · {Menge}",
       "active": false,
       "text": "Wahrheit oder Pflicht light: {Spieler} wählt, Verweigern = trinken.",
       "who": "{Spieler}"
@@ -395,6 +582,8 @@
       "modes": [
         "party"
       ],
+      "title": "Keine Vornamen",
+      "sub": "Alle, bis zum nächsten Zug · {Menge}",
       "text": "Kein Name: Bis zum nächsten Zug keine Vornamen sagen. Jeder Fehler = trinken.",
       "who": "Alle",
       "open": true
@@ -406,6 +595,8 @@
       "modes": [
         "party"
       ],
+      "title": "Gesichtsfarbe",
+      "sub": "{Würfler} gegen {Spieler} · bis E2",
       "timer": 60,
       "text": "Gesichtsfarbe: {Würfler} und {Spieler} schauen sich an, max. 60 Sek. Wer zuerst lacht, trinkt E2. Lacht keiner, trinken beide E1.",
       "who": "{Würfler} vs. {Spieler}",
@@ -483,18 +674,16 @@
     {
       "id": "x11",
       "name": "Bombe!",
-      "color": "#7F1D1D",
+      "color": "#7C2D12",
       "nfc": "bombe",
       "fuse": [
         20,
         60
       ],
-      "text": "Scannt die Kanonenkugel und gebt sie reihum weiter. Wer sie beim Knall in der Hand hat, trinkt E2.",
       "sound": ""
     }
   ],
   "insider": [],
-  "finale": "Jeder würfelt ein letztes Mal: 1–3 = E1, 4–6 = E2.",
   "extras": {
     "Kategorie": [
       "Automarken",

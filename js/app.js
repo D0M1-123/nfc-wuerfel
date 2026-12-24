@@ -5,6 +5,7 @@
 const PARAMS = new URLSearchParams(location.search);
 const JOKER_SCAN = PARAMS.has('joker');   // 2. Tag: ?w=07&joker
 const BOMB_SCAN = PARAMS.has('bombe');    // 3. Tag (Kanonenkugel): ?w=07&bombe
+const TEST = PARAMS.has('test');         // ?w=07&test: Leiste zum Auslösen der Specials
 const DICE_ID = (PARAMS.get('w') || '00').replace(/[^\w-]/g, '').slice(0, 12) || '00';
 const STORE_KEY = 'nfcw_' + DICE_ID;
 const SHUFFLE_MS = 1300;
@@ -22,16 +23,21 @@ const rnd = (arr) => arr[Math.floor(Math.random() * arr.length)];
 const shuffle = (arr) => { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const save = () => { try { localStorage.setItem(STORE_KEY, JSON.stringify(S)); } catch (e) { /* privat-Modus */ } };
 const load = () => { try { return JSON.parse(localStorage.getItem(STORE_KEY)); } catch (e) { return null; } };
-const fresh = () => ({ screen: 'start', mode: 'party', minutes: 15, players: [], turn: 0, round: 0, list: [], pick: 0, special: null, startedAt: 0, lastSpecialAt: 0, nextSpecialIn: 0, drank: [], joker: null, crown: null, crownEvent: '', over: false, boost: 0, notice: '', last: {}, bags: {} });
+const fresh = () => ({ screen: 'start', mode: 'party', minutes: 15, players: [], turn: 0, round: 0, list: [], pick: 0, special: null, startedAt: 0, lastSpecialAt: 0, nextSpecialIn: 0, drank: [], joker: null, crown: null, crownEvent: '', over: false, boost: 0, notice: '', last: {}, fstep: 0, res: null, prevCrown: null, bags: {} });
 const remainingMs = () => S.startedAt ? S.startedAt + S.minutes * 60000 - Date.now() : S.minutes * 60000;
 const clock = () => { const s = Math.max(0, Math.ceil(remainingMs() / 1000)); return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); };
+const clockText = () => timeUp() ? 'Letzte Runde' : 'Noch ' + clock();
 const progress = () => Math.min(100, Math.max(0, 100 - remainingMs() / (S.minutes * 600)));
 const current = () => S.players[S.turn % S.players.length];
 const timeUp = () => S.startedAt && remainingMs() <= 0;
 // Läuft bis zum Finale, auch wenn die Zeit um ist und die letzte Runde noch fertig gespielt wird
 const running = () => S.startedAt && !S.over && remainingMs() > -STALE_MS && S.players.length;
 const roundNo = () => Math.floor((S.round - 1) / S.players.length) + 1;   // Runde = alle waren einmal dran
-const phase = () => timeUp() ? 'Zeit um · letzte Runde' : `${S.mode === 'party' ? 'Party' : 'Kamikaze'} · Runde ${roundNo()}`;
+const phase = () => `${S.mode === 'party' ? 'Party' : 'Kamikaze'} · Runde ${roundNo()}`;
+const nextLabel = () => {
+  const n = (S.turn + 1) % S.players.length;
+  return timeUp() && n === 0 ? 'Fertig · zum Finale' : `Fertig · weiter zu ${S.players[n].name}`;
+};
 const points = (n) => `${n} Punkt${n === 1 ? '' : 'e'}`;
 const JK = () => Object.assign({ minPoints: 5, unit: 2, specialPoints: 3, color: '#5B21B6' }, DATA.joker || {});
 const pts = (p) => p.pts || 0;
@@ -39,6 +45,8 @@ const ranking = () => S.players.map((p, i) => ({ ...p, i })).sort((a, b) => pts(
 
 const ICON_UP = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>';
 const ICON_X = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+const ICON_MENU = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>';
+const ICON_BACK = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>';
 const DICE = (pips) => '<svg class="dice" viewBox="0 0 72 72" fill="none" aria-hidden="true"><rect x="4" y="4" width="64" height="64" rx="14" stroke="#FAFAFA" stroke-width="3"/>' +
   pips.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="5" fill="#FAFAFA"/>`).join('') + '</svg>';
 
@@ -60,24 +68,26 @@ function nextExtra(key) {
   return x || '…';
 }
 
-function fill(text, n, other) {
+// ctx merkt sich Kategorie/Frage/Satz, damit Titel, Unterzeile und Text einer Aufgabe zusammenpassen
+function fill(text, n, other, ctx = {}) {
   const me = current().name;
   other = other || pickOther();
-  return text
-    .replace(/\{Würfler\}/g, me)
-    .replace(/\{Spieler\}/g, other)
+  const extra = (key) => () => (ctx[key] = ctx[key] || nextExtra(key));
+  return String(text || '')
+    .replace(/\{Würfler\}/g, () => me)
+    .replace(/\{Spieler\}/g, () => other)
     .replace(/\{Zahl\}/g, n)
-    .replace(/\{Kategorie\}/g, () => nextExtra('Kategorie'))
-    .replace(/\{Frage\}/g, () => nextExtra('Frage'))
-    .replace(/\{NieSaetze\}/g, () => nextExtra('NieSaetze'));
+    .replace(/\{Kategorie\}/g, extra('Kategorie'))
+    .replace(/\{Frage\}/g, extra('Frage'))
+    .replace(/\{NieSaetze\}/g, extra('NieSaetze'));
 }
 
 function newList() {
   const pool = DATA.tasks.concat(DATA.insider || [])
     .filter((t) => t.active !== false && (!t.modes || t.modes.includes(S.mode)) && S.players.length >= (t.minPlayers || 2))
     // Doppelte Runde: nur einfache Aufgaben (E1), die dann mit der höheren Menge angezeigt werden
-    .filter((t) => !S.boost || (t.unit === 1 && !/\bE[123]\b/.test(t.text)));
-  const isE2 = (t) => t.unit === 2 || /E2/.test(t.text);
+    .filter((t) => !S.boost || (t.unit === 1 && !t.outcomes));
+  const isE2 = (t) => t.unit === 2 || (t.outcomes || []).some((o) => o.unit === 2);
   const maxE2 = DATA.maxE2PerRound ?? 1;
   const picked = [];
   let e2 = 0;
@@ -87,12 +97,14 @@ function newList() {
     picked.push(t);
   }
   // „Höher oder niedriger als {Zahl}“ nicht auf 1 oder 6, sonst ist die Antwort klar
-  const z = picked.findIndex((t) => t.text.includes('als {Zahl}'));
+  const z = picked.findIndex((t) => (t.head || '').includes('als {Zahl}'));
   if (z === 0 || z === 5) { const m = 2 + Math.floor(Math.random() * 2); [picked[z], picked[m]] = [picked[m], picked[z]]; }
   S.list = picked.map((t, i) => {
-    const other = pickOther();
+    const other = pickOther(), ctx = {};
+    const f = (x) => fill(x, i + 1, other, ctx);
     return { id: t.id, cat: t.cat, unit: S.boost || t.unit || 0, timer: t.timer || 0, open: !!t.open,
-      text: fill(t.text, i + 1, other), who: fill(t.who || '', i + 1, other) };
+      title: f(t.title), sub: f(t.sub), head: f(t.head || t.title), text: f(t.text), who: f(t.who),
+      outcomes: (t.outcomes || []).map((o) => ({ if: f(o.if), then: f(o.then), who: f(o.who), unit: o.unit || 0 })) };
   });
 }
 
@@ -103,7 +115,9 @@ function amountText(t) {
   return p ? DATA.units[t.unit][p.drink === 'Shot' ? 'Shot' : 'Schluck'] : both(t.unit);
 }
 // E1/E2 sind nur Kürzel in tasks.json, angezeigt wird immer die Menge
-const withAmounts = (text) => String(text).replace(/\bE([123])\b/g, (_, u) => both(u));
+// E2(Lisa) = Menge in Lisas Getränk
+const subText = (t) => t.sub ? withAmounts(t.sub.replace('{Menge}', () => t.unit ? amountText(t) : '')) : t.unit ? amountText(t) : '';
+const withAmounts = (text) => String(text).replace(/\bE([123])\(([^)]*)\)/g, (_, u, who) => amountText({ unit: +u, who })).replace(/\bE([123])\b/g, (_, u) => both(u));
 
 // ---------- Punkte ----------
 // Vorauswahl „Wer hat getrunken?“: eindeutige Person, „Alle“, „Alle außer X“. Sonst leer, wird angetippt.
@@ -114,6 +128,8 @@ function preselect(who) {
   if (who === 'Alle') return all;
   const m = who.match(/^Alle außer (.+)$/);
   if (m) return all.filter((i) => i !== idx(m[1]));
+  const both2 = who.split(' & ').map(idx);
+  if (both2.length === 2 && both2.every((i) => i >= 0)) return both2;
   // „A bis B“ (Wasserfall): alle in Sitzreihenfolge von A bis B
   const r = who.match(/^(.+) bis (.+)$/);
   if (r && idx(r[1]) >= 0 && idx(r[2]) >= 0) {
@@ -126,8 +142,13 @@ function preselect(who) {
 }
 
 // Punkte pro getrunkener Person: Aufgabe = Einheit (E1 = 1, E2 = 2, Einheit im Text = 1), Special = 3
+// Bei Ergebnis-Kacheln zählt die Einheit des angetippten Ergebnisses
+function taskUnit() {
+  const t = S.list[S.pick], o = S.res != null && t.outcomes && t.outcomes[S.res];
+  return (o && o.unit) || t.unit || 1;
+}
 function bookPoints() {
-  const per = S.screen === 'special' ? JK().specialPoints : S.screen === 'task' ? (S.list[S.pick].unit || 1) : 0;
+  const per = S.screen === 'special' ? JK().specialPoints : S.screen === 'task' ? taskUnit() : 0;
   for (const i of S.drank) if (S.players[i]) S.players[i].pts = pts(S.players[i]) + per;
   S.drank = [];
 }
@@ -141,21 +162,24 @@ function drankChips(per) {
 
 const noticeBox = () => S.notice ? `<div class="notice">${esc(S.notice)}</div>` : '';
 
-// Balken auf dem Runden-Screen: wie weit ist es für den aktuellen Spieler bis zum Joker?
-function jokerBar() {
+// Chips auf dem Runden-Screen: Weg bis zum Joker und wer die Krone hat
+function chipRow() {
   const p = current(), n = pts(p), min = JK().minPoints;
-  const state = p.jokerUsed ? 'used' : n >= min ? 'free' : '';
-  const text = p.jokerUsed ? 'Joker schon benutzt' : n >= min ? 'Joker frei: Joker scannen'
-    : `Joker in ${min - n} ${min - n === 1 ? 'Punkt' : 'Punkten'}`;
-  return `<div class="jbar ${state}"><div class="top"><span>${esc(p.name)}: ${points(n)}</span><span class="jt">${text}</span></div>
-    <div class="track"><div style="width:${Math.min(100, n / min * 100)}%"></div></div></div>`;
+  const jk = p.jokerUsed ? '<span class="tag">Joker schon benutzt</span>'
+    : n >= min ? '<span class="tag free">Joker frei: Joker scannen</span>'
+      : `<span class="tag"><span class="track"><span style="width:${n / min * 100}%"></span></span>${n}/${min} bis Joker</span>`;
+  const cr = crownName() ? `<span class="tag gold">${CROWN}<span class="cut">${esc(crownName())} hat die Krone</span></span>` : '';
+  return `<div class="tags">${jk}${cr}</div>`;
 }
+
+const testBar = () => TEST ? `<div class="test"><span>Test:</span>${DATA.specials.filter((x) => x.active !== false).map((x) =>
+  `<button data-a="test" data-v="${x.id}">${esc(x.name.replace('!', ''))}</button>`).join('')}<button data-a="test" data-v="final">Finale</button></div>` : '';
 
 function scoreList(highlight) {
   const min = JK().minPoints;
   return ranking().map((p, r) => `<div class="score ${highlight && r === 0 && pts(p) > 0 ? 'top' : ''}">
       <span class="pos">${r + 1}</span><span class="name">${esc(p.name)}</span>
-      <span class="jk">${p.jokerUsed ? 'Joker benutzt' : pts(p) >= min ? 'Joker frei' : ''}</span>
+      <span class="jk">${highlight ? '' : p.jokerUsed ? 'Joker benutzt' : pts(p) >= min ? 'Joker frei' : ''}</span>
       <b>${pts(p)}</b></div>`).join('');
 }
 
@@ -169,7 +193,7 @@ function startGame() {
   S.nextSpecialIn = jitter();
   S.turn = 0; S.round = 1;
   S.players.forEach((p) => { p.pts = 0; p.jokerUsed = false; });
-  S.crown = null; S.crownEvent = ''; S.over = false; S.boost = 0; S.notice = ''; S.last = {};
+  S.crown = null; S.crownEvent = ''; S.over = false; S.boost = 0; S.notice = ''; S.last = {}; S.fstep = 0; S.res = null;
   newList();
   shuffleTo('round');
 }
@@ -180,6 +204,17 @@ function jitter() {
   return base * (0.85 + Math.random() * 0.3);
 }
 
+function startFinal() { S.over = true; S.last = {}; S.fstep = 0; go('final'); }
+
+function startSpecial(x) {
+  S.special = { id: x.id, name: x.name, color: x.color, nfc: x.nfc || '', fuse: x.fuse || null, sound: x.sound || '', who: x.who || '', amount: x.amount || '', boost: x.boost || 0, text: fill(x.text, '') };
+  S.playSound = true;
+  S.bomb = null;
+  S.drank = x.who === 'Alle' ? S.players.map((_, i) => i) : [];
+  S.lastSpecialAt = Date.now();
+  S.nextSpecialIn = jitter();
+}
+
 function nextTurn() {
   // Wirkung des Specials auf die nächste Runde, mit Hinweis dort
   const sp = S.screen === 'special' ? S.special : null;
@@ -188,17 +223,11 @@ function nextTurn() {
     : sp && sp.who === 'Alle' ? `${sp.name.replace('!', '')}: +${points(JK().specialPoints)} für alle, schon addiert.` : '';
   S.turn = (S.turn + 1) % S.players.length;
   // Zeit um: laufende Runde fertig spielen, Finale erst wenn alle gleich oft dran waren
-  if (timeUp() && S.turn === 0) { S.over = true; return go('final'); }
+  if (timeUp() && S.turn === 0) return startFinal();
   S.round += 1;
   const specials = DATA.specials.filter((x) => x.active !== false);
   if (S.screen !== 'special' && specials.length && Date.now() - S.lastSpecialAt >= S.nextSpecialIn) {
-    const x = rnd(specials);
-    S.special = { id: x.id, name: x.name, color: x.color, nfc: x.nfc || '', fuse: x.fuse || null, sound: x.sound || '', who: x.who || '', amount: x.amount || '', boost: x.boost || 0, text: fill(x.text, '') };
-    S.playSound = true;
-    S.bomb = null;
-    S.drank = x.who === 'Alle' ? S.players.map((_, i) => i) : [];
-    S.lastSpecialAt = Date.now();
-    S.nextSpecialIn = jitter();
+    startSpecial(rnd(specials));
     return shuffleTo('special');   // Special ersetzt die Runde
   }
   newList();
@@ -228,7 +257,7 @@ const views = {
   setup() {
     const players = S.players.map((p, i) => `<div class="player">
         <span class="pos">${i + 1}</span><span class="name">${esc(p.name)}</span>
-        <button class="drink" data-a="drink" data-i="${i}">${p.drink}</button>
+        <span class="duo">${['Schluck', 'Shot'].map((d) => `<button class="${p.drink === d ? 'sel' : ''}" aria-pressed="${p.drink === d}" data-a="drink" data-i="${i}" data-v="${d}">${d}</button>`).join('')}</span>
         <button class="icon" data-a="up" data-i="${i}" aria-label="${esc(p.name)} nach oben">${ICON_UP}</button>
         <button class="icon" data-a="del" data-i="${i}" aria-label="${esc(p.name)} entfernen">${ICON_X}</button>
       </div>`).join('');
@@ -237,7 +266,7 @@ const views = {
     return `<section class="screen">
       <div class="top"><h2>Neues Spiel</h2><span class="label">Würfel #${esc(DICE_ID)}</span></div>
       <p class="hint">Namen in Sitzreihenfolge eintragen, Getränk wählen, Modus und Zeit festlegen.</p>
-      <div class="stack"><div class="sub">Spieler in Würfel-Reihenfolge · Getränk antippen zum Wechseln</div>
+      <div class="stack">
         ${players}
         <form class="add" data-a="add"><input name="n" maxlength="16" placeholder="Name" aria-label="Spielername" autocomplete="off"><button aria-label="Spieler hinzufügen">+</button></form>
       </div>
@@ -256,61 +285,76 @@ const views = {
   },
   round() {
     const rows = S.list.map((t, i) => `<button class="task row-in" style="animation-delay:${i === 5 ? 900 : i * 90}ms" data-a="pick" data-i="${i}">
-        <span class="n">${i + 1}</span><span class="t"><span>${esc(withAmounts(t.text))}</span>${t.unit ? `<span class="amt">${amountText(t)}</span>` : ''}</span></button>`).join('');
-    return `<section class="screen">
-      <div class="stack"><div class="top"><span class="sub" data-phase>${phase()}</span><span class="clock" data-clock>${clock()}</span></div>
+        <span class="n">${i + 1}</span><span class="t"><span class="tt">${esc(t.title || t.text)}</span><span class="ts">${esc(subText(t))}</span></span></button>`).join('');
+    return `<section class="screen round">
+      <div class="stack"><div class="top mid"><span class="sub" data-phase>${phase()}</span>
+          <span class="right"><span class="clock" data-clock>${clockText()}</span><button class="menu" data-a="home" aria-label="Menü">${ICON_MENU}</button></span></div>
         <div class="bar"><div data-bar style="width:${progress()}%"></div></div></div>
+      <div><h2 class="turn">${esc(current().name)} würfelt</h2><p class="hint" style="margin-top:6px">Würfeln, dann die Zahl antippen.</p></div>
+      ${chipRow()}
       ${noticeBox()}
-      ${crownLine()}
-      <div><div class="sub">Am Würfel</div><h2 style="margin-top:4px">${esc(current().name)} würfelt</h2><p class="hint" style="margin-top:6px">Würfeln, dann die gewürfelte Zahl antippen.</p>${jokerBar()}</div>
       <div class="stack" style="gap:8px">${rows}</div>
-      <button class="btn-ghost" data-a="home">Menü</button>
+      ${testBar()}
     </section>`;
   },
   task() {
-    const t = S.list[S.pick];
+    const t = S.list[S.pick], oc = t.outcomes || [];
+    const tiles = oc.map((o, i) => `<button class="outcome ${S.res === i ? 'sel' : ''}" aria-pressed="${S.res === i}" data-a="res" data-i="${i}"><span>${esc(o.if)}</span><b>${esc(withAmounts(o.then))}</b></button>`).join('');
     return `<section class="screen">
-      <div class="top"><span class="sub">${esc(current().name)} hat eine ${S.pick + 1} gewürfelt</span><span class="clock" data-clock style="font-size:18px">${clock()}</span></div>
+      <div class="top mid"><button class="back" data-a="wrong">${ICON_BACK}Falsche Zahl</button><span class="clock" data-clock style="font-size:18px">${clockText()}</span></div>
       <div class="lead">
-        ${t.who ? `<h1 class="who">${esc(t.who)}</h1>` : ''}
-        ${t.unit ? `<div class="amount">${amountText(t)}</div>` : ''}
+        <div class="label">${esc(current().name)} hat eine ${S.pick + 1} gewürfelt</div>
+        ${oc.length ? `<h1>${esc(t.head)}</h1>` : `${t.who ? `<h1 class="who">${esc(t.who)}</h1>` : ''}${t.unit ? `<div class="amount">${amountText(t)}</div>` : ''}`}
         <p class="desc">${esc(withAmounts(t.text))}</p>
+        ${oc.length ? `<div class="stack" style="gap:8px"><p class="sub">Was ist passiert? Ergebnis antippen.</p>${tiles}</div>` : ''}
         ${t.timer ? `<button class="timer" data-a="timer" data-v="${t.timer}"><span data-timer>${t.timer}</span> s · Timer starten</button>` : ''}
       </div>
       ${S.boost ? noticeBox() : ''}
       ${crownBox()}
-      ${drankChips(t.unit || 1)}
-      <button class="btn" data-a="next">Erledigt · Würfel weitergeben</button>
+      ${drankChips(taskUnit())}
+      <button class="btn cut" data-a="next" data-next>${esc(nextLabel())}</button>
     </section>`;
   },
   special() {
     const x = S.special;
     const ask = x.nfc === 'bombe';   // nur bei der Bombe steht fest, wer getrunken hat
-    const waiting = x.nfc === 'bombe' && !(S.bomb && S.bomb.boom);   // Bombe tickt noch: kein „Erledigt“
+    const waiting = ask && !(S.bomb && S.bomb.boom);   // Bombe tickt noch: kein „Fertig“
     return `<section class="screen special">
-      <div class="label" style="color:rgba(255,255,255,.8)">Special-Event · ${esc(current().name)} ist dran</div>
-      <div class="${ask && !waiting ? 'lead' : 'center'}">
+      <div class="label" style="color:rgba(255,255,255,.8)">Special</div>
+      ${ask ? bombBody() : `<div class="center">
         ${x.id === 'x01' ? '<div class="alarm" aria-hidden="true"></div><div class="lamp" aria-hidden="true"></div>' : ''}
-        <h1 style="font-size:48px">${esc(x.nfc === 'bombe' && S.bomb && S.bomb.boom ? 'BUMM!' : x.name)}</h1>
+        <h1 style="font-size:52px">${esc(x.name)}</h1>
         ${x.amount ? `<div class="amount">Alle: ${esc(x.amount)}</div>` : ''}
-        ${x.nfc === 'bombe' ? bombBody(x) : `<p style="font-size:18px">${esc(withAmounts(x.text))}</p>`}
+        <p style="font-size:18px">${esc(withAmounts(x.text))}</p>
         ${x.who === 'Alle' ? `<p class="sub">+${points(JK().specialPoints)} für alle, wird automatisch addiert.</p>` : ''}
-        ${x.sound ? '<button class="btn-ghost" data-a="sound" style="color:#fff;border-color:rgba(255,255,255,.5)">Ton nochmal</button>' : ''}
-      </div>
-      ${waiting || !ask ? '' : drankChips(JK().specialPoints)}
-      ${waiting ? '' : `<button class="btn" data-a="next" style="color:${esc(x.color)}">Erledigt · Würfel weitergeben</button>`}
+        ${x.sound ? '<button class="btn-ghost light" data-a="sound">Ton nochmal</button>' : ''}
+      </div>`}
+      ${waiting ? '' : `${ask ? drankChips(JK().specialPoints) : ''}<button class="btn cut" data-a="next" data-next style="color:${esc(x.color)}">${esc(nextLabel())}</button>`}
     </section>`;
   },
+  // Finale: ein Screen pro Person, danach die Rangliste
   final() {
+    const n = S.players.length, k = S.fstep || 0, last = S.last || {};
+    const back = k > 0 ? `<button class="btn-ghost light cut" data-a="fback">Zurück zu ${esc(S.players[k - 1].name)}</button>` : '';
+    if (k < n) {
+      const p = S.players[k], q = S.players[k - 1];
+      return `<section class="screen special">
+        <div class="top mid"><span class="label" style="color:#FECDD3">Finale · ${k + 1} von ${n}</span>
+          <span class="dots" aria-hidden="true">${S.players.map((_, i) => `<i class="${i <= k ? 'on' : ''}"></i>`).join('')}</span></div>
+        <div class="center"><p>${k === 0 ? 'Die Zeit ist um. Jeder würfelt ein letztes Mal.' : 'Letzter Wurf'}</p>
+          <h1 style="font-size:52px;overflow-wrap:anywhere">${esc(p.name)} würfelt</h1><p>Was ist gefallen? Antippen und trinken.</p></div>
+        <div class="grid2">${[[1, '1–3'], [2, '4–6']].map(([u, z]) =>
+          `<button class="throw ${last[k] === u ? 'sel' : ''}" data-a="last" data-v="${u}"><b>${z}</b><span>${amountText({ unit: u, who: p.name })}</span></button>`).join('')}</div>
+        ${q ? `<div class="prev"><span class="cut">${esc(q.name)}</span><span>${last[k - 1] === 2 ? '4–6' : '1–3'} · +${points(last[k - 1] || 0)}</span></div>` : ''}
+        ${back}
+      </section>`;
+    }
+    const top = ranking(), best = pts(top[0]), win = top.filter((p) => pts(p) === best).map((p) => p.name);
     return `<section class="screen special">
-      <div class="label" style="color:#FECDD3">00:00 · Zeit ist um</div>
-      <div class="center"><h1 style="font-size:64px">Finale</h1>
-        <p style="font-size:20px;font-weight:500">${esc(withAmounts(DATA.finale))}</p></div>
-      <div class="stack"><h3>Was wurde gewürfelt?</h3><p class="sub">Bei jedem antippen, die letzten Schlücke zählen für die Rangliste.</p>
-        ${S.players.map((p, i) => `<div class="last"><span class="name">${esc(p.name)}</span>${[[1, '1–3'], [2, '4–6']].map(([u, z]) =>
-          `<button class="chip ${(S.last || {})[i] === u ? 'sel' : ''}" aria-pressed="${(S.last || {})[i] === u}" data-a="last" data-i="${i}" data-v="${u}"><b>${z}</b><span>${amountText({ unit: u, who: p.name })}</span></button>`).join('')}</div>`).join('')}
-      </div>
+      <div class="label" style="color:#FECDD3">Finale · Ergebnis</div>
+      <div class="center"><p>${win.length > 1 ? 'Gleichstand' : 'Sieger'} mit ${best} ${best === 1 ? 'Punkt' : 'Punkten'}</p><h1 style="font-size:${win.length > 2 ? 36 : 56}px;overflow-wrap:anywhere">${esc(win.join(' & '))}</h1></div>
       <div class="stack" style="gap:6px"><div class="label" style="color:#FECDD3">Rangliste</div>${scoreList(true)}</div>
+      ${back}
       <button class="btn" data-a="reset" style="color:var(--final)">Spiel beenden</button>
     </section>`;
   },
@@ -333,15 +377,14 @@ const views = {
     }
     const pick = j.step === 'to';
     const rows = S.players.map((p, i) => {
-      let off = '', note = '';
-      if (pick) { off = i === j.by ? 'disabled' : ''; }
-      else if (p.jokerUsed) { off = 'disabled'; note = 'schon benutzt'; }
-      else if (pts(p) < min) { off = 'disabled'; note = `noch ${min - pts(p)} Punkt${min - pts(p) === 1 ? '' : 'e'}`; }
-      return `<button class="task" data-a="${pick ? 'jkto' : 'jkby'}" data-i="${i}" ${off} style="${off ? 'opacity:.4' : ''}">
-        <span class="n">${pts(p)}</span><span class="t"><span>${esc(p.name)}</span><span>${note.toUpperCase()}</span></span></button>`;
+      const n = pts(p), off = pick ? i === j.by : p.jokerUsed || n < min;
+      const note = p.jokerUsed ? 'schon benutzt' : n >= min ? 'Joker frei' : `${n}/${min} Punkte`;
+      return `<button class="jrow ${!pick && !off ? 'free' : ''}" data-a="${pick ? 'jkto' : 'jkby'}" data-i="${i}" ${off ? 'disabled' : ''}>
+        <span class="tt cut">${esc(p.name)}</span>${pick ? `<span class="ts">${amountText({ unit: JK().unit, who: p.name })}</span>`
+          : `<span class="ts">${note}</span>${p.jokerUsed ? '' : `<span class="track"><span style="width:${Math.min(100, n / min * 100)}%"></span></span>`}`}</button>`;
     }).join('');
     return `<section class="screen">
-      <div class="top"><span class="label">Joker · 1× pro Spiel</span><span class="clock" data-clock style="font-size:18px">${clock()}</span></div>
+      <div class="top"><span class="label">Joker · 1× pro Spiel</span><span class="clock" data-clock style="font-size:18px">${clockText()}</span></div>
       <div><h2>${pick ? `Wen trifft es?` : 'Wer setzt den Joker ein?'}</h2>
         <p class="muted" style="margin-top:6px">${pick ? `${esc(S.players[j.by].name)}, tippe an, wer trinken muss.` : `Tippe auf deinen Namen. Jeder kann den Joker ab ${min} Punkten einmal pro Spiel setzen.`}</p></div>
       <div class="stack" style="gap:8px">${rows}</div>
@@ -353,13 +396,10 @@ const views = {
 // ---------- Krone (physisches Objekt, ohne NFC) ----------
 const CROWN = '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#F5A524" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z"/></svg>';
 const crownName = () => (S.crown != null && S.players[S.crown] ? S.players[S.crown].name : '');
-function crownLine() {
-  return crownName() ? `<div class="crown-line">${CROWN}<span>${esc(crownName())} hat die Krone</span></div>` : '';
-}
 function crownBox() {
-  if (S.crownEvent === 'new') return `<div class="crown-box">${CROWN}<div><b>6 gewürfelt: Nimm dir die Krone!</b><span>Solange du sie hast, muss jedes Mal, wenn du trinkst, jemand deiner Wahl mittrinken. Die Krone wandert erst weiter, wenn jemand anderes eine 6 würfelt.</span></div></div>`;
+  if (S.crownEvent === 'new') return `<div class="crown-box">${CROWN}<div><b>6 gewürfelt: Nimm dir die Krone!</b><span>Trinkst du, trinkt jemand deiner Wahl mit. Bei der nächsten 6 wandert sie weiter.</span></div></div>`;
   if (S.crownEvent === 'keep') return `<div class="crown-box">${CROWN}<div><b>Wieder eine 6: Du behältst die Krone.</b></div></div>`;
-  if (crownName()) return `<p class="sub">${esc(crownName())} hat die Krone: Trinkt ${esc(crownName())}, wählt er/sie jemanden, der mittrinkt.</p>`;
+  if (crownName()) return `<p class="sub">${esc(crownName())} hat die Krone und lässt bei jedem Trinken jemanden mittrinken.</p>`;
   return '';
 }
 
@@ -410,13 +450,17 @@ function play(name) {
 }
 
 // ---------- Bombe (Kanonenkugel mit eigenem NFC-Tag) ----------
-function bombBody(x) {
+const BALL = '<svg class="ball" viewBox="0 0 150 150" fill="none" aria-hidden="true"><circle cx="70" cy="85" r="52" fill="#1C1917"/><circle cx="52" cy="66" r="12" fill="#44403C"/><path d="M104 46c8-10 16-14 26-12" stroke="#D6D3D1" stroke-width="5" stroke-linecap="round"/><circle class="spark" cx="132" cy="33" r="8" fill="#FDBA74"/></svg>';
+function bombBody() {
   const b = S.bomb;
-  if (!b) return `<p style="font-size:18px">${esc(withAmounts(x.text))}</p>
-      <p style="color:rgba(255,255,255,.8)">Kugel scannen startet die Lunte. Die Zeit bleibt geheim.</p>
-      <button class="btn-ghost" data-a="bomb" style="color:#fff;border-color:rgba(255,255,255,.5)">Ohne Scan zünden</button>`;
-  if (!b.boom) return `<div class="fuse" aria-label="Lunte brennt"></div><p style="font-size:20px;font-weight:600">Die Lunte brennt … weitergeben!</p>`;
-  return `<p style="font-size:20px;font-weight:600">Wer die Kugel hält, trinkt ${withAmounts('E2')}.</p>`;
+  if (!b) {
+    const steps = ['Kugel ans Handy halten, die Lunte startet.', 'Kugel schnell reihum weitergeben. Das Handy bleibt liegen.', `Beim Knall trinkt, wer die Kugel hält: ${both(2)}.`];
+    return `${BALL}<h1 style="font-size:52px">Bombe!</h1>
+      <ol class="steps">${steps.map((t, i) => `<li><b>${i + 1}</b><span>${t}</span></li>`).join('')}</ol>
+      <div style="flex:1"></div><button class="btn-ghost light" data-a="bomb">Keine Kugel da? Ohne Scan zünden</button>`;
+  }
+  if (!b.boom) return `<div class="center lit">${BALL}<h1>Die Lunte brennt!</h1><p style="font-size:18px">Kugel schnell reihum weitergeben. Das Handy bleibt liegen.</p><div class="fuse"></div></div>`;
+  return `<div class="lead"><h1 style="font-size:52px">BUMM!</h1><p style="font-size:20px;font-weight:600">Wer die Kugel hält, trinkt ${both(2)}.</p></div>`;
 }
 function lightBomb() {
   const [a, b] = (S.special && S.special.fuse) || [20, 60];
@@ -429,7 +473,19 @@ function boom() {
   play('boom');   // Browser erlauben Ton evtl. erst nach einem Tippen
 }
 
+// ---------- Bildschirm bleibt an, solange ein Spiel läuft ----------
+let wake = null, wakeBusy = false;
+async function keepAwake() {
+  if (!running()) { if (wake) { wake.release().catch(() => {}); wake = null; } return; }
+  if (wake || wakeBusy || !navigator.wakeLock || document.visibilityState !== 'visible') return;
+  wakeBusy = true;
+  try { wake = await navigator.wakeLock.request('screen'); wake.addEventListener('release', () => { wake = null; }); } catch (e) { /* nicht erlaubt, z. B. Stromsparmodus */ }
+  wakeBusy = false;
+}
+document.addEventListener('visibilitychange', () => { if (S && DATA) keepAwake(); });
+
 function render() {
+  keepAwake();
   const bg = S.screen === 'special' ? (S.bomb && S.bomb.boom ? 'var(--final)' : S.special.color) : S.screen === 'final' ? 'var(--final)'
     : S.screen === 'joker' && S.joker && S.joker.step === 'done' ? JK().color : 'var(--bg)';
   app.style.background = bg;
@@ -448,14 +504,14 @@ app.addEventListener('click', (e) => {
     case 'setup': go('setup'); break;
     case 'resume': go(S.list.length ? 'round' : 'setup'); break;
     case 'reset': { const keep = S.players; S = fresh(); S.players = keep; go('setup'); break; }
-    case 'drink': S.players[i].drink = S.players[i].drink === 'Shot' ? 'Schluck' : 'Shot'; go('setup'); break;
+    case 'drink': S.players[i].drink = el.dataset.v; go('setup'); break;
     case 'up': if (i > 0) { [S.players[i - 1], S.players[i]] = [S.players[i], S.players[i - 1]]; } go('setup'); break;
     case 'del': S.players.splice(i, 1); go('setup'); break;
     case 'mode': S.mode = el.dataset.v; go('setup'); break;
     case 'time': S.minutes = +el.dataset.v; go('setup'); break;
     case 'start': startGame(); break;
     case 'pick': {
-      S.pick = i; S.drank = S.list[i].open ? [] : preselect(S.list[i].who); stopTimer();
+      S.pick = i; S.res = null; S.prevCrown = S.crown; S.drank = S.list[i].open || (S.list[i].outcomes || []).length ? [] : preselect(S.list[i].who); stopTimer();
       // Krone: wer eine 6 würfelt, bekommt sie (bzw. behält sie)
       S.crownEvent = '';
       if (i === 5) { const me = S.turn % S.players.length; S.crownEvent = S.crown === me ? 'keep' : 'new'; S.crown = me; }
@@ -466,9 +522,20 @@ app.addEventListener('click', (e) => {
     case 'drank': S.drank = S.drank.includes(i) ? S.drank.filter((x) => x !== i) : S.drank.concat(i);
       // nur den Button umschalten: ein laufender Minispiel-Timer bleibt erhalten
       el.classList.toggle('sel', S.drank.includes(i)); el.setAttribute('aria-pressed', S.drank.includes(i)); save(); break;
-    case 'last': {   // Finale: letzter Wurf, erneutes Antippen nimmt ihn zurück
-      const u = +el.dataset.v, old = (S.last = S.last || {})[i] || 0, now = old === u ? 0 : u;
-      S.players[i].pts = pts(S.players[i]) - old + now; S.last[i] = now; go('final'); break;
+    case 'wrong': stopTimer(); S.crown = S.prevCrown; S.crownEvent = ''; S.drank = []; S.res = null; go('round'); break;
+    case 'res': {   // Ergebnis-Kachel: wählt vor, wer trinkt, und bestimmt die Punkte
+      S.res = S.res === i ? null : i;
+      S.drank = S.res == null ? [] : preselect(S.list[S.pick].outcomes[i].who);
+      go('task'); break;
+    }
+    case 'last': {   // Finale: Wurf eintragen, beim Korrigieren zählt nur der neue
+      const k = S.fstep, u = +el.dataset.v, p = S.players[k];
+      p.pts = pts(p) - (S.last[k] || 0) + u; S.last[k] = u; S.fstep = k + 1; go('final'); break;
+    }
+    case 'fback': S.fstep = Math.max(0, S.fstep - 1); go('final'); break;
+    case 'test': {
+      if (el.dataset.v === 'final') { startFinal(); break; }
+      startSpecial(DATA.specials.find((x) => x.id === el.dataset.v)); go('special'); break;
     }
     case 'jkby': S.joker.by = i; S.joker.step = 'to'; go('joker'); break;
     case 'jkredo': S.joker.step = 'by'; go('joker'); break;
@@ -518,7 +585,8 @@ function startTick() {
   tick = setInterval(() => {
     if (!S.startedAt) return;
     if (S.screen === 'special' && S.bomb && !S.bomb.boom && Date.now() >= S.bomb.endsAt) return boom();
-    const c = app.querySelector('[data-clock]'); if (c) c.textContent = clock();
+    const c = app.querySelector('[data-clock]'); if (c) c.textContent = clockText();
+    const nx = app.querySelector('[data-next]'); if (nx) nx.textContent = nextLabel();
     const ph = app.querySelector('[data-phase]'); if (ph) ph.textContent = phase();
     const b = app.querySelector('[data-bar]'); if (b) b.style.width = progress() + '%';
   }, 1000);
@@ -537,13 +605,13 @@ fetch('data/tasks.json', { cache: 'no-store' })
     if (S.screen === 'final') S.over = true;
     // Joker-Tag gescannt: Joker-Ablauf über das laufende Spiel legen, danach zurück
     if (JOKER_SCAN) {
-      history.replaceState(null, '', location.pathname + '?w=' + encodeURIComponent(DICE_ID));
+      history.replaceState(null, '', location.pathname + '?w=' + encodeURIComponent(DICE_ID) + (TEST ? '&test' : ''));
       if (S.screen !== 'joker') S.joker = { step: 'by', back: S.screen === 'final' ? 'final' : S.screen };
       S.screen = 'joker'; save();
     }
     // Kanonenkugel gescannt: zündet die Bombe, wenn gerade das Bomben-Special läuft
     if (BOMB_SCAN) {
-      history.replaceState(null, '', location.pathname + '?w=' + encodeURIComponent(DICE_ID));
+      history.replaceState(null, '', location.pathname + '?w=' + encodeURIComponent(DICE_ID) + (TEST ? '&test' : ''));
       if (S.screen === 'special' && S.special && S.special.nfc === 'bombe' && !S.bomb) { lightBomb(); startTick(); return; }
     }
     render();
