@@ -23,7 +23,7 @@ const rnd = (arr) => arr[Math.floor(Math.random() * arr.length)];
 const shuffle = (arr) => { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const save = () => { try { localStorage.setItem(STORE_KEY, JSON.stringify(S)); } catch (e) { /* privat-Modus */ } };
 const load = () => { try { return JSON.parse(localStorage.getItem(STORE_KEY)); } catch (e) { return null; } };
-const fresh = () => ({ screen: 'start', mode: 'party', minutes: 15, players: [], turn: 0, round: 0, list: [], pick: 0, special: null, startedAt: 0, lastSpecialAt: 0, nextSpecialIn: 0, drank: [], joker: null, crown: null, crownEvent: '', over: false, boost: 0, notice: '', last: {}, fstep: 0, res: null, prevCrown: null, bags: {} });
+const fresh = () => ({ screen: 'start', mode: 'party', minutes: 15, players: [], turn: 0, round: 0, list: [], pick: 0, special: null, startedAt: 0, lastSpecialAt: 0, nextSpecialIn: 0, drank: [], joker: null, crown: null, crownEvent: '', over: false, boost: 0, notice: '', last: {}, fstep: 0, res: null, prevCrown: null, bags: {}, queue: {}, played: {}, bombScan: false });
 const remainingMs = () => S.startedAt ? S.startedAt + S.minutes * 60000 - Date.now() : S.minutes * 60000;
 const clock = () => { const s = Math.max(0, Math.ceil(remainingMs() / 1000)); return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); };
 const clockText = () => timeUp() ? 'Letzte Runde' : 'Noch ' + clock();
@@ -39,7 +39,11 @@ const nextLabel = () => {
   return timeUp() && n === 0 ? 'Fertig · zum Finale' : `Fertig · weiter zu ${S.players[n].name}`;
 };
 const points = (n) => `${n} Punkt${n === 1 ? '' : 'e'}`;
-const JK = () => Object.assign({ minPoints: 5, unit: 2, specialPoints: 3, color: '#5B21B6' }, DATA.joker || {});
+// Joker-Grenze hängt von der Spielzeit ab
+const JK = () => {
+  const j = Object.assign({ unit: 2, specialPoints: 3, color: '#5B21B6' }, DATA.joker || {});
+  return { ...j, minPoints: (j.minPointsByMinutes || {})[S.minutes] || Math.round(S.minutes * 0.8) };
+};
 const pts = (p) => p.pts || 0;
 const ranking = () => S.players.map((p, i) => ({ ...p, i })).sort((a, b) => pts(b) - pts(a));
 
@@ -82,20 +86,45 @@ function fill(text, n, other, ctx = {}) {
     .replace(/\{NieSaetze\}/g, extra('NieSaetze'));
 }
 
-function newList() {
-  const pool = DATA.tasks.concat(DATA.insider || [])
-    .filter((t) => t.active !== false && (!t.modes || t.modes.includes(S.mode)) && S.players.length >= (t.minPlayers || 2))
-    // Doppelte Runde: nur einfache Aufgaben (E1), die dann mit der höheren Menge angezeigt werden
-    .filter((t) => !S.boost || (t.unit === 1 && !t.outcomes));
-  const isE2 = (t) => t.unit === 2 || (t.outcomes || []).some((o) => o.unit === 2);
-  const maxE2 = DATA.maxE2PerRound ?? 1;
-  const picked = [];
-  let e2 = 0;
-  for (const t of shuffle(pool)) {
-    if (picked.length === 6) break;
-    if (isE2(t)) { if (e2 >= maxE2) continue; e2++; }
-    picked.push(t);
+// Auslosung: pro Kategorie eine Warteschlange. Gezogen wird vorn, Gezogenes geht nach hinten.
+// So kommt jede Aufgabe erst wieder, wenn die anderen ihrer Kategorie dran waren.
+const allTasks = () => DATA.tasks.concat(DATA.insider || []).filter((t) => t.active !== false);
+const catOf = (t) => ['mittel', 'spiel'].includes(t.cat) ? t.cat : 'standard';   // Insider zählen zu Standard
+function queueFor(cat) {
+  S.queue = S.queue || {};
+  const ids = allTasks().filter((t) => catOf(t) === cat).map((t) => t.id);
+  const q = (S.queue[cat] || []).filter((id) => ids.includes(id));
+  for (const id of shuffle(ids.filter((x) => !q.includes(x)))) q.splice(Math.floor(Math.random() * (q.length + 1)), 0, id);
+  return (S.queue[cat] = q);
+}
+function draw(cat, n, ok, picked) {
+  const byId = Object.fromEntries(allTasks().map((t) => [t.id, t]));
+  S.played = S.played || {};
+  for (const pass of [1, 2]) {
+    for (const id of queueFor(cat).slice()) {
+      if (n <= 0) return;
+      const t = byId[id];
+      if (picked.includes(t) || !ok(t)) continue;
+      const q = S.queue[cat];
+      const back = () => { q.splice(q.indexOf(id), 1); q.splice(q.length - Math.floor(Math.random() * Math.min(3, q.length + 1)), 0, id); };
+      // Schon gespielte Aufgaben setzen einmal extra aus
+      if (pass === 1 && S.played[id]) { delete S.played[id]; back(); continue; }
+      picked.push(t); n--; back();
+    }
   }
+}
+
+function newList() {
+  const maxE2 = DATA.maxE2PerRound ?? 2;
+  let picked = [];
+  const ok = (t) => (!t.modes || t.modes.includes(S.mode)) && S.players.length >= (t.minPlayers || 2)
+    // Doppelte Runde: nur einfache Aufgaben (E1), die dann mit der höheren Menge angezeigt werden
+    && (S.boost ? t.unit === 1 && !t.outcomes : t.unit !== 2 || picked.filter((x) => x.unit === 2).length < maxE2);
+  const mix = (DATA.mix || {})[S.mode] || { standard: 6 };
+  const num = (v) => Array.isArray(v) ? v[0] + Math.floor(Math.random() * (v[1] - v[0] + 1)) : v || 0;
+  for (const cat of ['spiel', 'mittel']) draw(cat, num(mix[cat]), ok, picked);
+  for (const cat of ['standard', 'mittel', 'spiel']) draw(cat, 6 - picked.length, ok, picked);
+  picked = shuffle(picked);
   // „Höher oder niedriger als {Zahl}“ nicht auf 1 oder 6, sonst ist die Antwort klar
   const z = picked.findIndex((t) => (t.head || '').includes('als {Zahl}'));
   if (z === 0 || z === 5) { const m = 2 + Math.floor(Math.random() * 2); [picked[z], picked[m]] = [picked[m], picked[z]]; }
@@ -157,7 +186,15 @@ function drankChips(per) {
   const chips = S.players.map((p, i) => `<button class="chip ${S.drank.includes(i) ? 'sel' : ''}" aria-pressed="${S.drank.includes(i)}" data-a="drank" data-i="${i}">${esc(p.name)}</button>`).join('');
   return `<div class="drank"><div class="top"><h3>Wer hat getrunken?</h3><span class="sub">+${points(per)}</span></div>
     <p class="sub">Alle antippen, die getrunken haben. Das gibt Punkte für den Joker.</p>
+    <button class="chip all" data-a="all">${allLabel()}</button>
     <div class="chips">${chips}</div></div>`;
+}
+const allLabel = () => S.drank.length === S.players.length ? 'Keiner' : 'Alle';
+// Nur die Buttons umschalten: ein laufender Minispiel-Timer bleibt erhalten
+function syncChips() {
+  app.querySelectorAll('[data-a=drank]').forEach((b) => { const on = S.drank.includes(+b.dataset.i); b.classList.toggle('sel', on); b.setAttribute('aria-pressed', on); });
+  const a = app.querySelector('[data-a=all]'); if (a) a.textContent = allLabel();
+  save();
 }
 
 const noticeBox = () => S.notice ? `<div class="notice">${esc(S.notice)}</div>` : '';
@@ -209,7 +246,7 @@ function startFinal() { S.over = true; S.last = {}; S.fstep = 0; go('final'); }
 function startSpecial(x) {
   S.special = { id: x.id, name: x.name, color: x.color, nfc: x.nfc || '', fuse: x.fuse || null, sound: x.sound || '', who: x.who || '', amount: x.amount || '', boost: x.boost || 0, text: fill(x.text, '') };
   S.playSound = true;
-  S.bomb = null;
+  S.bomb = null; S.bombScan = false;
   S.drank = x.who === 'Alle' ? S.players.map((_, i) => i) : [];
   S.lastSpecialAt = Date.now();
   S.nextSpecialIn = jitter();
@@ -273,7 +310,7 @@ const views = {
       <div class="stack"><div class="sub">Modus</div><div class="grid2">
         ${mode('kamikaze', 'Kamikaze', 'Nur würfeln, trinken, Specials')}${mode('party', 'Party', 'Länger, mit kurzen Trinkspielen')}
       </div></div>
-      <div class="stack"><div class="sub">Spielzeit</div><div class="grid3">${[10, 15, 20].map(time).join('')}</div></div>
+      <div class="stack"><div class="sub">Spielzeit</div><div class="grid3">${[10, 15, 20].map(time).join('')}</div><p class="sub">Joker gibt es ab ${JK().minPoints} Punkten.</p></div>
       <button class="btn" data-a="start" ${S.players.length < 2 ? 'disabled style="opacity:.4"' : ''}>Los geht's</button>
     </section>`;
   },
@@ -406,7 +443,8 @@ function crownBox() {
 // ---------- Töne (synthetisch, keine Audiodateien nötig) ----------
 let AC = null;
 function audio() {
-  try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume(); } catch (e) { AC = null; }
+  try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) { /* nur iOS */ }
+  try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state !== 'running') AC.resume().catch(() => {}); } catch (e) { AC = null; }
   return AC;
 }
 function tone(ac, { type = 'sine', f0, f1 = f0, t = 0, dur, vol = 0.4, lp = 0 }) {
@@ -438,8 +476,39 @@ const SOUNDS = {
       o.connect(lp); o.start(t0); o.stop(t0 + n * cyc + 0.05);
     });
   },
-  boom: (ac) => tone(ac, { type: 'sawtooth', f0: 180, f1: 40, dur: 0.9, vol: 0.6 })
+  boom: (ac) => explosion(ac, ac.currentTime + 0.02)
 };
+// Explosion: Rauschen plus Druckwelle. Mitten betont, weil Handy-Lautsprecher tiefe Töne kaum wiedergeben
+function explosion(ac, at) {
+  const len = 2.4, buf = ac.createBuffer(1, Math.ceil(ac.sampleRate * len), ac.sampleRate), d = buf.getChannelData(0);
+  for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  const out = ac.createDynamicsCompressor(); out.connect(ac.destination);
+  const n = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
+  n.buffer = buf; f.type = 'lowpass'; f.frequency.setValueAtTime(5000, at); f.frequency.exponentialRampToValueAtTime(250, at + len);
+  g.gain.setValueAtTime(1, at); g.gain.exponentialRampToValueAtTime(0.001, at + len);
+  n.connect(f); f.connect(g); g.connect(out); n.start(at);
+  const o = ac.createOscillator(), og = ac.createGain();
+  o.type = 'square'; o.frequency.setValueAtTime(420, at); o.frequency.exponentialRampToValueAtTime(60, at + 0.7);
+  og.gain.setValueAtTime(0.7, at); og.gain.exponentialRampToValueAtTime(0.001, at + 0.9);
+  o.connect(og); og.connect(out); o.start(at); o.stop(at + 1);
+  return [n, o];
+}
+// Knall wird schon beim Zünden fest eingeplant. Das leise Ticken hält den Ton bis dahin wach.
+let fuseFor = 0;
+function planBoom() {
+  const ac = audio(), end = S.bomb && S.bomb.endsAt;
+  if (!ac || !end || S.bomb.boom || fuseFor === end) return;
+  const plan = () => {
+    const left = (end - Date.now()) / 1000;
+    if (ac.state !== 'running' || left <= 0 || fuseFor === end) return;
+    fuseFor = end;
+    const at = ac.currentTime + left;
+    for (let t = 0.3; t < left - 0.2; t += 1) tone(ac, { type: 'square', f0: 1100, t, dur: 0.2, vol: 0.03 });
+    explosion(ac, at);
+  };
+  if (ac.state === 'running') plan(); else ac.resume().then(plan).catch(() => {});
+}
+
 const SOUND_MS = { horn: 7400, uboot: 6500 };
 let soundUntil = 0;   // „Ton nochmal“ erst wieder, wenn der Ton durch ist (sonst überlagert er sich)
 function play(name) {
@@ -453,8 +522,12 @@ function play(name) {
 const BALL = '<svg class="ball" viewBox="0 0 150 150" fill="none" aria-hidden="true"><circle cx="70" cy="85" r="52" fill="#1C1917"/><circle cx="52" cy="66" r="12" fill="#44403C"/><path d="M104 46c8-10 16-14 26-12" stroke="#D6D3D1" stroke-width="5" stroke-linecap="round"/><circle class="spark" cx="132" cy="33" r="8" fill="#FDBA74"/></svg>';
 function bombBody() {
   const b = S.bomb;
+  // Nach dem Scan ist die Seite neu geladen: erst ein Tippen erlaubt dem Browser den Ton
+  if (!b && S.bombScan) return `${BALL}<h1 style="font-size:52px">Kugel erkannt!</h1>
+      <p style="font-size:18px">Tippe auf „Lunte zünden“ und gib die Kugel sofort weiter. Beim Knall trinkt, wer sie hält: ${both(2)}.</p>
+      <div style="flex:1"></div><button class="btn ignite" data-a="bomb">Lunte zünden</button>`;
   if (!b) {
-    const steps = ['Kugel ans Handy halten, die Lunte startet.', 'Kugel schnell reihum weitergeben. Das Handy bleibt liegen.', `Beim Knall trinkt, wer die Kugel hält: ${both(2)}.`];
+    const steps = ['Kugel ans Handy halten, dann auf „Lunte zünden“ tippen.', 'Kugel schnell reihum weitergeben. Das Handy bleibt liegen.', `Beim Knall trinkt, wer die Kugel hält: ${both(2)}.`];
     return `${BALL}<h1 style="font-size:52px">Bombe!</h1>
       <ol class="steps">${steps.map((t, i) => `<li><b>${i + 1}</b><span>${t}</span></li>`).join('')}</ol>
       <div style="flex:1"></div><button class="btn-ghost light" data-a="bomb">Keine Kugel da? Ohne Scan zünden</button>`;
@@ -465,12 +538,13 @@ function bombBody() {
 function lightBomb() {
   const [a, b] = (S.special && S.special.fuse) || [20, 60];
   S.bomb = { endsAt: Date.now() + (a + Math.random() * (b - a)) * 1000, boom: false };
-  save(); render();
+  S.bombScan = false;
+  save(); render(); planBoom();
 }
 function boom() {
   S.bomb.boom = true; save(); render();
   if (navigator.vibrate) navigator.vibrate([300, 100, 600]);
-  play('boom');   // Browser erlauben Ton evtl. erst nach einem Tippen
+  if (fuseFor !== S.bomb.endsAt) play('boom');   // Ersatz, falls der Knall nicht eingeplant werden konnte
 }
 
 // ---------- Bildschirm bleibt an, solange ein Spiel läuft ----------
@@ -497,13 +571,17 @@ function render() {
 // ---------- Eingaben ----------
 app.addEventListener('click', (e) => {
   audio();   // erstes Tippen schaltet Ton frei (iOS/Chrome-Autoplay-Regel)
+  if (S.screen === 'special' && S.bomb) planBoom();
   const el = e.target.closest('[data-a]');
   if (!el || el.tagName === 'FORM') return;
   const i = +el.dataset.i;
   switch (el.dataset.a) {
     case 'setup': go('setup'); break;
     case 'resume': go(S.list.length ? 'round' : 'setup'); break;
-    case 'reset': { const keep = S.players; S = fresh(); S.players = keep; go('setup'); break; }
+    case 'reset': {   // Auslosung merken, damit auch das nächste Spiel andere Aufgaben bringt
+      const { players, bags, queue, played, minutes, mode } = S;
+      S = Object.assign(fresh(), { players, bags, queue, played, minutes, mode }); go('setup'); break;
+    }
     case 'drink': S.players[i].drink = el.dataset.v; go('setup'); break;
     case 'up': if (i > 0) { [S.players[i - 1], S.players[i]] = [S.players[i], S.players[i - 1]]; } go('setup'); break;
     case 'del': S.players.splice(i, 1); go('setup'); break;
@@ -518,10 +596,12 @@ app.addEventListener('click', (e) => {
       go('task'); break;
     }
     case 'timer': runTimer(el, +el.dataset.v); break;
-    case 'next': stopTimer(); bookPoints(); nextTurn(); break;
-    case 'drank': S.drank = S.drank.includes(i) ? S.drank.filter((x) => x !== i) : S.drank.concat(i);
-      // nur den Button umschalten: ein laufender Minispiel-Timer bleibt erhalten
-      el.classList.toggle('sel', S.drank.includes(i)); el.setAttribute('aria-pressed', S.drank.includes(i)); save(); break;
+    case 'next':
+      stopTimer();
+      if (S.screen === 'task') (S.played = S.played || {})[S.list[S.pick].id] = 1;
+      bookPoints(); nextTurn(); break;
+    case 'drank': S.drank = S.drank.includes(i) ? S.drank.filter((x) => x !== i) : S.drank.concat(i); syncChips(); break;
+    case 'all': S.drank = S.drank.length === S.players.length ? [] : S.players.map((_, k) => k); syncChips(); break;
     case 'wrong': stopTimer(); S.crown = S.prevCrown; S.crownEvent = ''; S.drank = []; S.res = null; go('round'); break;
     case 'res': {   // Ergebnis-Kachel: wählt vor, wer trinkt, und bestimmt die Punkte
       S.res = S.res === i ? null : i;
@@ -609,10 +689,10 @@ fetch('data/tasks.json', { cache: 'no-store' })
       if (S.screen !== 'joker') S.joker = { step: 'by', back: S.screen === 'final' ? 'final' : S.screen };
       S.screen = 'joker'; save();
     }
-    // Kanonenkugel gescannt: zündet die Bombe, wenn gerade das Bomben-Special läuft
+    // Kanonenkugel gescannt: zeigt „Lunte zünden“, wenn gerade das Bomben-Special läuft
     if (BOMB_SCAN) {
       history.replaceState(null, '', location.pathname + '?w=' + encodeURIComponent(DICE_ID) + (TEST ? '&test' : ''));
-      if (S.screen === 'special' && S.special && S.special.nfc === 'bombe' && !S.bomb) { lightBomb(); startTick(); return; }
+      if (S.screen === 'special' && S.special && S.special.nfc === 'bombe' && !S.bomb) { S.bombScan = true; save(); }
     }
     render();
     startTick();

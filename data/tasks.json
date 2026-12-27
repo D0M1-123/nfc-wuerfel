@@ -1,5 +1,5 @@
 {
-  "_info": "Platzhalter: {Spieler} = zufälliger anderer Spieler, {Würfler} = wer gerade würfelt, {Zahl} = gewürfelte Zahl, {Kategorie}/{Frage}/{NieSaetze} = aus 'extras'. unit: 1 = E1 (1 Schluck / 1 Shot), 2 = E2 (3 Schluck / 2 Shots), 3 = E3 (nur Specials, Wert offen), 0 = Einheit steht im Text. who = groß angezeigter Name/Gruppe auf der Aufgaben-Ansicht. minPlayers = Aufgabe erst ab so vielen Spielern. boost (Specials) = Menge für alle Aufgaben der nächsten Runde. who „A bis B“ = alle in Sitzreihenfolge von A bis B. timer = Sekunden für den Minispiel-Timer, nur wo eine Zeitgrenze zum Spiel gehört. open: true = wer trinkt, steht erst nach der Aufgabe fest (niemand vorausgewählt, beide Mengen angezeigt). E1/E2 im Text wird als Menge angezeigt. Pro Runde höchstens maxE2PerRound Aufgaben mit E2. modes: kamikaze, party. specialsPerGame: ungefähr so viele Specials pro Spiel; Abstand = Spielzeit / (specialsPerGame + 0,5), ±15 %. title/sub = kurze Zeile in der Runde ({Menge} = Menge der Aufgabe, E2(Name) = Menge in dessen Getränk). head = Überschrift auf dem Aufgaben-Screen (sonst title). outcomes = Ergebnis-Kacheln: if/then = Anzeige, who = wer dann trinkt (Vorauswahl), unit = Einheit für die Punkte.",
+  "_info": "Platzhalter: {Spieler} = zufälliger anderer Spieler, {Würfler} = wer gerade würfelt, {Zahl} = gewürfelte Zahl, {Kategorie}/{Frage}/{NieSaetze} = aus 'extras'. unit: 1 = E1 (1 Schluck / 1 Shot), 2 = E2 (3 Schluck / 2 Shots), 3 = E3 (nur Specials, Wert offen), 0 = Einheit steht im Text. who = groß angezeigter Name/Gruppe auf der Aufgaben-Ansicht. minPlayers = Aufgabe erst ab so vielen Spielern. boost (Specials) = Menge für alle Aufgaben der nächsten Runde. who „A bis B“ = alle in Sitzreihenfolge von A bis B. timer = Sekunden für den Minispiel-Timer, nur wo eine Zeitgrenze zum Spiel gehört. open: true = wer trinkt, steht erst nach der Aufgabe fest (niemand vorausgewählt, beide Mengen angezeigt). E1/E2 im Text wird als Menge angezeigt. Pro Liste höchstens maxE2PerRound Aufgaben mit unit 2. modes: kamikaze, party. specialsPerGame: ungefähr so viele Specials pro Spiel; Abstand = Spielzeit / (specialsPerGame + 0,5), ±15 %. title/sub = kurze Zeile in der Runde ({Menge} = Menge der Aufgabe, E2(Name) = Menge in dessen Getränk). head = Überschrift auf dem Aufgaben-Screen (sonst title). outcomes = Ergebnis-Kacheln: if/then = Anzeige, who = wer dann trinkt (Vorauswahl), unit = Einheit für die Punkte.",
   "units": {
     "1": {
       "Schluck": "1 Schluck",
@@ -411,18 +411,18 @@
         "party"
       ],
       "title": "Regelmacher",
-      "sub": "{Würfler} würfelt nochmal · 6 = Regel, sonst E1({Würfler})",
+      "sub": "{Würfler} würfelt nochmal · 4–6 = Regel, sonst E1({Würfler})",
       "text": "{Würfler} würfelt nochmal.",
       "who": "{Würfler}",
       "outcomes": [
         {
-          "if": "Eine 6",
+          "if": "4 bis 6",
           "then": "{Würfler} stellt eine Regel auf, bis Spielende",
           "who": "",
           "unit": 0
         },
         {
-          "if": "1 bis 5",
+          "if": "1 bis 3",
           "then": "{Würfler} · E1({Würfler})",
           "who": "{Würfler}",
           "unit": 1
@@ -807,13 +807,34 @@
       "… beim Trinkspiel heimlich geschummelt."
     ]
   },
-  "maxE2PerRound": 1,
+  "maxE2PerRound": 2,
   "joker": {
-    "_info": "2. NFC-Tag mit URL ?w=<ID>&joker. Freigeschaltet ab minPoints, 1x pro Spieler/Spiel. unit = was das Opfer trinkt. specialPoints = Punkte pro Person bei Specials.",
-    "minPoints": 5,
+    "_info": "2. NFC-Tag mit URL ?w=<ID>&joker. Freigeschaltet ab minPointsByMinutes (je nach Spielzeit), 1x pro Spieler/Spiel. unit = was das Opfer trinkt. specialPoints = Punkte pro Person bei Specials.",
     "unit": 2,
     "specialPoints": 3,
-    "color": "#5B21B6"
+    "color": "#5B21B6",
+    "minPointsByMinutes": {
+      "10": 8,
+      "15": 12,
+      "20": 16
+    }
   },
-  "specialsPerGame": 3
+  "specialsPerGame": 3,
+  "mix": {
+    "party": {
+      "standard": 3,
+      "mittel": [
+        1,
+        2
+      ],
+      "spiel": [
+        1,
+        2
+      ]
+    },
+    "kamikaze": {
+      "standard": 4,
+      "mittel": 2
+    }
+  }
 }
