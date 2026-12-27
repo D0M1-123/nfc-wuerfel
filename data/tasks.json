@@ -863,6 +863,10 @@
       "title": "Daumen-Poker",
       "sub": "Alle, {Würfler} tippt mit dem Würfel · E1",
       "text": "{Würfler} stellt verdeckt mit dem Würfel ein, wie viele Daumen oben sein werden, und hält die Hand darüber. Auf „3“ zeigen alle gleichzeitig Daumen hoch oder runter, auch {Würfler}. Der eigene Daumen zählt mit. Dann aufdecken.",
+      "bigGroup": {
+        "from": 8,
+        "text": "Die 6 auf dem Würfel heißt: 6 oder mehr Daumen."
+      },
       "who": "",
       "outcomes": [
         {
@@ -877,8 +881,7 @@
           "who": "{Würfler}",
           "unit": 1
         }
-      ],
-      "maxPlayers": 6
+      ]
     },
     {
       "id": "g13",

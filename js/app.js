@@ -136,7 +136,7 @@ function newList() {
     const other = pickOther(), ctx = {};
     const f = (x) => fill(x, i + 1, other, ctx);
     return { id: t.id, cat: t.cat, unit: S.boost || t.unit || 0, timer: t.timer || 0, open: !!t.open,
-      title: f(t.title), sub: f(t.sub), head: f(t.head || t.title), text: f(t.text), who: f(t.who),
+      title: f(t.title), sub: f(t.sub), head: f(t.head || t.title), text: f(t.text) + (t.bigGroup && S.players.length >= t.bigGroup.from ? ' ' + f(t.bigGroup.text) : ''), who: f(t.who),
       outcomes: (t.outcomes || []).map((o) => ({ if: f(o.if), then: f(o.then), who: f(o.who), unit: o.unit || 0 })) };
   });
 }
