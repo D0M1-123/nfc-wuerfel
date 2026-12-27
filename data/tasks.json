@@ -214,6 +214,149 @@
       "who": "Niemand"
     },
     {
+      "id": "s16",
+      "cat": "standard",
+      "unit": 1,
+      "modes": [
+        "kamikaze",
+        "party"
+      ],
+      "title": "Zuletzt auf dem Klo",
+      "sub": "{Menge}",
+      "text": "Wer zuletzt auf dem Klo war, trinkt.",
+      "who": "Wer zuletzt auf dem Klo war"
+    },
+    {
+      "id": "s17",
+      "cat": "standard",
+      "unit": 1,
+      "modes": [
+        "kamikaze",
+        "party"
+      ],
+      "title": "Leerstes Glas",
+      "sub": "{Menge}",
+      "text": "Wer das leerste Glas hat, trinkt.",
+      "who": "Leerstes Glas"
+    },
+    {
+      "id": "s18",
+      "cat": "standard",
+      "unit": 1,
+      "modes": [
+        "kamikaze",
+        "party"
+      ],
+      "title": "Der/die Größte",
+      "sub": "{Menge}",
+      "text": "Der/die Größte trinkt.",
+      "who": "Der/die Größte"
+    },
+    {
+      "id": "s19",
+      "cat": "standard",
+      "unit": 1,
+      "modes": [
+        "kamikaze",
+        "party"
+      ],
+      "title": "Alle mit Tattoo",
+      "sub": "{Menge}",
+      "text": "Alle mit Tattoo trinken.",
+      "who": "Alle mit Tattoo"
+    },
+    {
+      "id": "s20",
+      "cat": "standard",
+      "unit": 1,
+      "modes": [
+        "kamikaze",
+        "party"
+      ],
+      "title": "Sport gemacht",
+      "sub": "{Menge}",
+      "text": "Wer heute Sport gemacht hat, trinkt.",
+      "who": "Wer heute Sport gemacht hat"
+    },
+    {
+      "id": "s21",
+      "cat": "standard",
+      "unit": 1,
+      "modes": [
+        "kamikaze",
+        "party"
+      ],
+      "title": "Geschwister",
+      "sub": "{Menge}",
+      "text": "Alle mit Geschwistern trinken.",
+      "who": "Alle mit Geschwistern"
+    },
+    {
+      "id": "s22",
+      "cat": "standard",
+      "unit": 1,
+      "modes": [
+        "kamikaze",
+        "party"
+      ],
+      "title": "Alle in Jeans",
+      "sub": "{Menge}",
+      "text": "Alle in Jeans trinken.",
+      "who": "Alle in Jeans"
+    },
+    {
+      "id": "s23",
+      "cat": "standard",
+      "unit": 1,
+      "modes": [
+        "kamikaze",
+        "party"
+      ],
+      "title": "Trinkpartner",
+      "sub": "{Spieler} wählt jemanden · {Menge}",
+      "text": "{Spieler} sucht sich einen Trinkpartner aus, beide trinken.",
+      "who": "{Spieler} & Partner"
+    },
+    {
+      "id": "s24",
+      "cat": "standard",
+      "unit": 1,
+      "modes": [
+        "kamikaze",
+        "party"
+      ],
+      "title": "Strafzettel",
+      "sub": "{Menge}",
+      "text": "Alle, die schon mal einen Strafzettel hatten, trinken.",
+      "who": "Alle mit Strafzettel"
+    },
+    {
+      "id": "s25",
+      "cat": "standard",
+      "unit": 1,
+      "modes": [
+        "kamikaze",
+        "party"
+      ],
+      "title": "Dunkle Haare",
+      "sub": "{Menge}",
+      "text": "Alle mit dunklen Haaren trinken.",
+      "who": "Alle mit dunklen Haaren"
+    },
+    {
+      "id": "s26",
+      "cat": "standard",
+      "unit": 1,
+      "modes": [
+        "kamikaze",
+        "party"
+      ],
+      "title": "Geburtstag im {Quartal}. Quartal",
+      "sub": "{Monate} · {Menge}",
+      "text": "Wer im {Quartal}. Quartal Geburtstag hat ({Monate}), trinkt.",
+      "who": "Geburtstag {Monate}"
+    },
+    {
       "id": "m01",
       "cat": "mittel",
       "unit": 0,
@@ -805,6 +948,12 @@
       "… dieselbe Unterhose drei Tage getragen.",
       "… Essen vom Boden gegessen, obwohl es alle gesehen haben.",
       "… beim Trinkspiel heimlich geschummelt."
+    ],
+    "Quartal": [
+      "1",
+      "2",
+      "3",
+      "4"
     ]
   },
   "maxE2PerRound": 2,

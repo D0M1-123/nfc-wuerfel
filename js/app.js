@@ -72,6 +72,7 @@ function nextExtra(key) {
   return x || '…';
 }
 
+const MONATE = ['Januar bis März', 'April bis Juni', 'Juli bis September', 'Oktober bis Dezember'];
 // ctx merkt sich Kategorie/Frage/Satz, damit Titel, Unterzeile und Text einer Aufgabe zusammenpassen
 function fill(text, n, other, ctx = {}) {
   const me = current().name;
@@ -83,7 +84,9 @@ function fill(text, n, other, ctx = {}) {
     .replace(/\{Zahl\}/g, n)
     .replace(/\{Kategorie\}/g, extra('Kategorie'))
     .replace(/\{Frage\}/g, extra('Frage'))
-    .replace(/\{NieSaetze\}/g, extra('NieSaetze'));
+    .replace(/\{NieSaetze\}/g, extra('NieSaetze'))
+    .replace(/\{Quartal\}/g, extra('Quartal'))
+    .replace(/\{Monate\}/g, () => MONATE[extra('Quartal')() - 1]);
 }
 
 // Auslosung: pro Kategorie eine Warteschlange. Gezogen wird vorn, Gezogenes geht nach hinten.
@@ -158,7 +161,7 @@ function preselect(who) {
   const m = who.match(/^Alle außer (.+)$/);
   if (m) return all.filter((i) => i !== idx(m[1]));
   const both2 = who.split(' & ').map(idx);
-  if (both2.length === 2 && both2.every((i) => i >= 0)) return both2;
+  if (both2.length === 2 && both2[0] >= 0) return both2.filter((i) => i >= 0);   // „Max & Partner“: Max vorauswählen
   // „A bis B“ (Wasserfall): alle in Sitzreihenfolge von A bis B
   const r = who.match(/^(.+) bis (.+)$/);
   if (r && idx(r[1]) >= 0 && idx(r[2]) >= 0) {
@@ -184,9 +187,8 @@ function bookPoints() {
 
 function drankChips(per) {
   const chips = S.players.map((p, i) => `<button class="chip ${S.drank.includes(i) ? 'sel' : ''}" aria-pressed="${S.drank.includes(i)}" data-a="drank" data-i="${i}">${esc(p.name)}</button>`).join('');
-  return `<div class="drank"><div class="top"><h3>Wer hat getrunken?</h3><span class="sub">+${points(per)}</span></div>
-    <p class="sub">Alle antippen, die getrunken haben. Das gibt Punkte für den Joker.</p>
-    <button class="chip all" data-a="all">${allLabel()}</button>
+  return `<div class="drank"><div class="top mid"><h3>Wer hat getrunken?</h3><button class="chip all" data-a="all">${allLabel()}</button></div>
+    <p class="sub">Antippen, wer getrunken hat: +${points(per)} für den Joker.</p>
     <div class="chips">${chips}</div></div>`;
 }
 const allLabel = () => S.drank.length === S.players.length ? 'Keiner' : 'Alle';

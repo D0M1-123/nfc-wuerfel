@@ -150,5 +150,7 @@ p { margin: 0; line-height: 1.5; }
 .test { display: flex; overflow-x: auto; white-space: nowrap; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); }
 .test button { flex: none; height: 36px; padding: 0 10px; border-radius: 10px; border: 1px dashed var(--line2); background: transparent; color: var(--soft); font-size: 12px; }
 @media (prefers-reduced-motion: reduce) { .lit .spark { animation: none; } }
-.chip.all { width: 100%; }
+.chip.all { flex: none; height: 48px; min-width: 88px; }
 .ignite { height: 84px; font-size: 24px; color: #7C2D12; }
+/* „Fertig“ bleibt sichtbar, auch wenn eine lange Aufgabe mit vielen Spielern scrollt */
+.screen:not(.special) > [data-next] { position: sticky; bottom: 16px; z-index: 1; box-shadow: 0 0 0 8px var(--bg), 0 24px 0 8px var(--bg); }
