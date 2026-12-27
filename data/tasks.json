@@ -601,6 +601,114 @@
       ]
     },
     {
+      "id": "m10",
+      "cat": "mittel",
+      "unit": 0,
+      "modes": [
+        "kamikaze",
+        "party"
+      ],
+      "title": "Pasch oder trinken",
+      "sub": "{Würfler} würfelt zweimal · E1",
+      "text": "{Würfler} würfelt zweimal.",
+      "who": "",
+      "outcomes": [
+        {
+          "if": "Gleiche Zahl",
+          "then": "Alle anderen · E1",
+          "who": "Alle außer {Würfler}",
+          "unit": 1
+        },
+        {
+          "if": "Verschieden",
+          "then": "{Würfler} · E1({Würfler})",
+          "who": "{Würfler}",
+          "unit": 1
+        }
+      ]
+    },
+    {
+      "id": "m11",
+      "cat": "mittel",
+      "unit": 0,
+      "modes": [
+        "kamikaze",
+        "party"
+      ],
+      "title": "Glückszahl",
+      "sub": "Alle tippen, {Würfler} würfelt · E1",
+      "text": "Alle sagen reihum eine Zahl von 1 bis 6, dann würfelt {Würfler}.",
+      "who": "",
+      "outcomes": [
+        {
+          "if": "Richtig getippt",
+          "then": "Trinkt nicht",
+          "who": "",
+          "unit": 0
+        },
+        {
+          "if": "Danebengelegen",
+          "then": "trinkt E1",
+          "who": "",
+          "unit": 1
+        }
+      ]
+    },
+    {
+      "id": "m12",
+      "cat": "mittel",
+      "unit": 0,
+      "modes": [
+        "kamikaze",
+        "party"
+      ],
+      "title": "Doppelt oder nichts",
+      "sub": "{Würfler} würfelt nochmal · E2",
+      "text": "{Würfler} würfelt nochmal.",
+      "who": "",
+      "outcomes": [
+        {
+          "if": "1 bis 3",
+          "then": "{Würfler} · E2({Würfler})",
+          "who": "{Würfler}",
+          "unit": 2
+        },
+        {
+          "if": "4 bis 6",
+          "then": "{Würfler} verteilt E2",
+          "who": "",
+          "unit": 2
+        }
+      ]
+    },
+    {
+      "id": "m13",
+      "cat": "mittel",
+      "unit": 0,
+      "modes": [
+        "kamikaze",
+        "party"
+      ],
+      "title": "Summe 7",
+      "sub": "{Würfler} & {Spieler} · E1",
+      "text": "{Würfler} und {Spieler} würfeln je einmal. Zählt beide Zahlen zusammen.",
+      "who": "",
+      "outcomes": [
+        {
+          "if": "7 oder mehr",
+          "then": "{Spieler} · E1({Spieler})",
+          "who": "{Spieler}",
+          "unit": 1
+        },
+        {
+          "if": "6 oder weniger",
+          "then": "{Würfler} · E1({Würfler})",
+          "who": "{Würfler}",
+          "unit": 1
+        }
+      ]
+    },
+    {
       "id": "g01",
       "cat": "spiel",
       "unit": 1,
@@ -744,6 +852,32 @@
       "text": "Gesichtsfarbe: {Würfler} und {Spieler} schauen sich an, max. 60 Sek. Wer zuerst lacht, trinkt E2. Lacht keiner, trinken beide E1.",
       "who": "{Würfler} vs. {Spieler}",
       "active": false
+    },
+    {
+      "id": "g12",
+      "cat": "spiel",
+      "unit": 0,
+      "modes": [
+        "party"
+      ],
+      "title": "Daumen-Poker",
+      "sub": "Alle, {Würfler} rät · E1",
+      "text": "Alle legen eine Faust auf den Tisch. {Würfler} zählt „1, 2, 3“. Bei „3“ zeigt jeder gleichzeitig Daumen hoch oder nicht, und im selben Moment ruft {Würfler}, wie viele Daumen oben sind. Der eigene zählt mit.",
+      "who": "",
+      "outcomes": [
+        {
+          "if": "Richtig",
+          "then": "Alle anderen · E1",
+          "who": "Alle außer {Würfler}",
+          "unit": 1
+        },
+        {
+          "if": "Falsch",
+          "then": "{Würfler} · E1({Würfler})",
+          "who": "{Würfler}",
+          "unit": 1
+        }
+      ]
     }
   ],
   "specials": [
