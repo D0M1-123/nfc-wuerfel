@@ -85,6 +85,7 @@ function fill(text, n, other, ctx = {}) {
     .replace(/\{Kategorie\}/g, extra('Kategorie'))
     .replace(/\{Frage\}/g, extra('Frage'))
     .replace(/\{NieSaetze\}/g, extra('NieSaetze'))
+    .replace(/\{Zungenbrecher\}/g, extra('Zungenbrecher'))
     .replace(/\{Quartal\}/g, extra('Quartal'))
     .replace(/\{Monate\}/g, () => MONATE[extra('Quartal')() - 1]);
 }
@@ -120,7 +121,7 @@ function draw(cat, n, ok, picked) {
 function newList() {
   const maxE2 = DATA.maxE2PerRound ?? 2;
   let picked = [];
-  const ok = (t) => (!t.modes || t.modes.includes(S.mode)) && S.players.length >= (t.minPlayers || 2)
+  const ok = (t) => (!t.modes || t.modes.includes(S.mode)) && S.players.length >= (t.minPlayers || 2) && S.players.length <= (t.maxPlayers || 99)
     // Doppelte Runde: nur einfache Aufgaben (E1), die dann mit der höheren Menge angezeigt werden
     && (S.boost ? t.unit === 1 && !t.outcomes : t.unit !== 2 || picked.filter((x) => x.unit === 2).length < maxE2);
   const mix = (DATA.mix || {})[S.mode] || { standard: 6 };

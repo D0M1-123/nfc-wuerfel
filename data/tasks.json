@@ -861,8 +861,8 @@
         "party"
       ],
       "title": "Daumen-Poker",
-      "sub": "Alle, {Würfler} rät · E1",
-      "text": "Alle legen eine Faust auf den Tisch. {Würfler} zählt „1, 2, 3“. Bei „3“ zeigt jeder gleichzeitig Daumen hoch oder nicht, und im selben Moment ruft {Würfler}, wie viele Daumen oben sind. Der eigene zählt mit.",
+      "sub": "Alle, {Würfler} tippt mit dem Würfel · E1",
+      "text": "{Würfler} stellt verdeckt mit dem Würfel ein, wie viele Daumen oben sein werden, und hält die Hand darüber. Auf „3“ zeigen alle gleichzeitig Daumen hoch oder runter. Der Daumen von {Würfler} ist immer oben und zählt mit. Dann aufdecken.",
       "who": "",
       "outcomes": [
         {
@@ -875,6 +875,60 @@
           "if": "Falsch",
           "then": "{Würfler} · E1({Würfler})",
           "who": "{Würfler}",
+          "unit": 1
+        }
+      ],
+      "maxPlayers": 6
+    },
+    {
+      "id": "g13",
+      "cat": "spiel",
+      "unit": 0,
+      "modes": [
+        "party"
+      ],
+      "title": "Zungenbrecher",
+      "sub": "{Spieler} · 3× schnell hintereinander · E1({Spieler})",
+      "text": "{Spieler} sagt 3× schnell hintereinander: „{Zungenbrecher}“",
+      "who": "",
+      "outcomes": [
+        {
+          "if": "Fehlerfrei",
+          "then": "Niemand trinkt",
+          "who": "",
+          "unit": 0
+        },
+        {
+          "if": "Versprochen",
+          "then": "{Spieler} · E1({Spieler})",
+          "who": "{Spieler}",
+          "unit": 1
+        }
+      ]
+    },
+    {
+      "id": "g14",
+      "cat": "spiel",
+      "unit": 0,
+      "modes": [
+        "party"
+      ],
+      "title": "Gleicher Gedanke",
+      "sub": "{Würfler} & {Spieler} · E1",
+      "text": "Kategorie: {Kategorie}. {Würfler} und {Spieler} sagen auf „3“ gleichzeitig einen Begriff.",
+      "who": "",
+      "minPlayers": 3,
+      "outcomes": [
+        {
+          "if": "Gleich",
+          "then": "Alle anderen · E1",
+          "who": "Alle außer {Würfler}",
+          "unit": 1
+        },
+        {
+          "if": "Verschieden",
+          "then": "Beide · E1",
+          "who": "{Würfler} & {Spieler}",
           "unit": 1
         }
       ]
@@ -1088,6 +1142,22 @@
       "2",
       "3",
       "4"
+    ],
+    "Zungenbrecher": [
+      "Fischers Fritz fischt frische Fische.",
+      "Blaukraut bleibt Blaukraut und Brautkleid bleibt Brautkleid.",
+      "Zwischen zwei Zwetschgenzweigen zwitschern zwei Schwalben.",
+      "Der Whiskeymixer mixt Whiskey mit dem Whiskeymixer.",
+      "Kleine Kinder können keine kleinen Kirschkerne knacken.",
+      "Der Cottbuser Postkutscher putzt den Cottbuser Postkutschkasten.",
+      "Bürsten mit braunen Borsten bürsten besser.",
+      "Esel essen Nesseln nicht, Nesseln essen Esel nicht.",
+      "Schnecken erschrecken, wenn Schnecken an Schnecken schlecken.",
+      "Acht alte Ameisen aßen am Abend Ananas.",
+      "Der dicke Dachdecker deckt dir dein Dach.",
+      "Wenn Fliegen hinter Fliegen fliegen, fliegen Fliegen Fliegen nach.",
+      "Zehn zahme Ziegen zogen zehn Zentner Zucker zum Zoo.",
+      "Hinter Hermann Hannes Haus hängen hundert Hemden raus."
     ]
   },
   "maxE2PerRound": 2,
